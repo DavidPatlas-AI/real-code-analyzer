@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מְפַעְנֵחַ קוֹד לַיְלָדִים</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            min-height: 100vh;
+            padding: 15px;
+            direction: rtl;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 5px solid #ff6b9d;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '🌟✨🎨🚀💫';
+            position: absolute;
+            top: 10px;
+            left: 0;
+            right: 0;
+            font-size: 2rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            text-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.4rem;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 700px;
+        }
+
+        .input-side {
+            padding: 40px;
+            background: linear-gradient(135deg, #e8f5e8 0%, #f0f8ff 100%);
+            border-left: 8px solid #4facfe;
+        }
+
+        .output-side {
+            padding: 40px;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe6f0 100%);
+            overflow-y: auto;
+            max-height: 700px;
+            border-right: 8px solid #ff6b9d;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            color: #333;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .big-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff8fab 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        select {
+            flex: 1;
+            min-width: 200px;
+            padding: 18px;
+            border: 4px solid #ff6b9d;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-family: inherit;
+            font-weight: bold;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 20px rgba(79, 172, 254, 0.4);
+            transform: scale(1.02);
+        }
+
+        .code-input {
+            width: 100%;
+            height: 320px;
+            padding: 25px;
+            border: 4px solid #4facfe;
+            border-radius: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            resize: none;
+            background: white;
+            transition: all 0.3s ease;
+            direction: ltr;
+            text-align: left;
+            line-height: 1.8;
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: #ff6b9d;
+            box-shadow: 0 0 25px rgba(255, 107, 157, 0.3);
+            transform: scale(1.01);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 180px;
+            padding: 20px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .voice-btn {
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff8fab 100%);
+            color: white;
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #ffa726 0%, #ffcc02 100%);
+            color: white;
+        }
+
+        .auto-btn {
+            background: linear-gradient(135deg, #66bb6a 0%, #81c784 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .examples {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #e1f5fe 0%, #f3e5f5 100%);
+            border-radius: 20px;
+            border: 3px solid #4facfe;
+        }
+
+        .example-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+            text-align: center;
+        }
+
+        .example-btn {
+            display: inline-block;
+            margin: 8px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .example-btn:hover {
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .output {
+            font-size: 1.2rem;
+            line-height: 2;
+        }
+
+        .analysis-block {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: white;
+            border-radius: 20px;
+            border: 3px solid #ff6b9d;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .analysis-block::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 8px;
+            height: 100%;
+            background: linear-gradient(135deg, #ff6b9d 0%, #4facfe 100%);
+        }
+
+        .block-title {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .block-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #4facfe 0%, #ff6b9d 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .code-line {
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            color: #e2e8f0;
+            padding: 15px 20px;
+            border-radius: 15px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            font-size: 1.1rem;
+            direction: ltr;
+            text-align: left;
+            overflow-x: auto;
+            border: 3px solid #4facfe;
+        }
+
+        .explanation {
+            color: #444;
+            margin: 15px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
+            border-radius: 15px;
+            border-right: 5px solid #4facfe;
+            font-size: 1.2rem;
+            line-height: 1.8;
+        }
+
+        .hebrew-text {
+            font-size: 1.3rem;
+            line-height: 2.2;
+            color: #2d3748;
+            font-weight: 500;
+        }
+
+        .phonetic-text {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid #ff9800;
+            margin: 10px 0;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #e65100;
+            text-align: center;
+        }
+
+        .kid-tip {
+            background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+            border: 3px solid #4caf50;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .kid-tip::before {
+            content: '💡';
+            position: absolute;
+            top: -15px;
+            right: 20px;
+            background: #4caf50;
+            padding: 10px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+        }
+
+        .tip-title {
+            font-weight: bold;
+            color: #2e7d32;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 60px;
+            color: #666;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #ff6b9d;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 30px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .voice-controls {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 1000;
+            display: none;
+            gap: 15px;
+        }
+
+        .voice-control-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .play-btn { background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%); color: white; }
+        .pause-btn { background: linear-gradient(135deg, #ff9800 0%, #ffb74d 100%); color: white; }
+        .stop-btn { background: linear-gradient(135deg, #f44336 0%, #ef5350 100%); color: white; }
+
+        .voice-control-btn:hover {
+            transform: scale(1.2);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .language-info {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border: 3px solid #2196f3;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        @media (max-width: 1024px) {
+            .main { grid-template-columns: 1fr; }
+            .header h1 { font-size: 2.5rem; }
+            .voice-controls { bottom: 15px; left: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 מְפַעְנֵחַ קוֹד לַיְלָדִים</h1>
+            <p>בּוֹאוּ נִלְמַד תִּכְנוּת בְּצוּרָה כֵּסִיפָה וּמֻבֶנֶת!</p>
+        </div>
+
+        <div class="main">
+            <div class="input-side">
+                <div class="section-title">
+                    <div class="big-icon">📝</div>
+                    כָּאן נָשִׂים אֶת הַקּוֹד
+                </div>
+                
+                <div class="controls">
+                    <select id="languageSelect">
+                        <option value="auto">🔍 תֵּן לִי לְזַהּוֹת</option>
+                        <option value="javascript">🟨 JavaScript (יָוָה-סְקְרִיפְּט)</option>
+                        <option value="python">🐍 Python (פַּיְתוֹן)</option>
+                        <option value="java">☕ Java (יָוָה)</option>
+                        <option value="html">🌐 HTML (אֵיְטְשׁ-אֵם-אֵל)</option>
+                        <option value="css">🎨 CSS (סִי-אֵס-אֵס)</option>
+                    </select>
+                    
+                    <select id="voiceSpeed">
+                        <option value="0.6">🐌 אִטִּי (לְמַתְחִילִים)</option>
+                        <option value="0.8" selected>🚶 רָגִיל</option>
+                        <option value="1.0">🏃 מָהִיר</option>
+                    </select>
+                </div>
+
+                <textarea 
+                    id="codeInput" 
+                    class="code-input" 
+                    placeholder="הַדְבִּיקוּ כָּאן אֶת הַקּוֹד שֶׁלָּכֶם..."
+                    dir="ltr"></textarea>
+
+                <div class="buttons">
+                    <button id="analyzeBtn" class="btn analyze-btn">🔍 תְּנַתְּחוּ לִי</button>
+                    <button id="voiceBtn" class="btn voice-btn">🔊 תִּקְרְאוּ לִי</button>
+                    <button id="autoBtn" class="btn auto-btn">✨ מִלְאוּ אוֹטוֹמָטִית</button>
+                    <button id="clearBtn" class="btn clear-btn">🗑️ תְּנַקּוּ</button>
+                </div>
+
+                <div class="examples">
+                    <div class="example-title">🎯 דֻּגְמָאוֹת לְנִסּוּי</div>
+                    <button class="example-btn" onclick="loadExample('hello')">👋 בְּרָכָה</button>
+                    <button class="example-btn" onclick="loadExample('math')">🧮 חֶשְׁבּוֹן</button>
+                    <button class="example-btn" onclick="loadExample('colors')">🌈 צְבָעִים</button>
+                    <button class="example-btn" onclick="loadExample('game')">🎮 מִשְׂחָק</button>
+                    <button class="example-btn" onclick="loadExample('story')">📖 סִפּוּר</button>
+                </div>
+            </div>
+
+            <div class="output-side">
+                <div class="section-title">
+                    <div class="big-icon">🎨</div>
+                    כָּאן אֲנִי אֶסְבִּיר לָכֶם
+                </div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div class="hebrew-text">אֲנִי חוֹשֵׁב עַל הַקּוֹד שֶׁלָּכֶם...</div>
+                </div>
+
+                <div id="output" class="output">
+                    <div class="hebrew-text">
+                        <strong>🎯 שָׁלוֹם יְלָדִים יָקָרִים!</strong><br><br>
+                        
+                        אֲנִי הַמְּפַעְנֵחַ הַחֲכָם שֶׁלָּכֶם! 🤖<br><br>
+                        
+                        הַדְבִּיקוּ קוֹד וְלַחֲצוּ "תְּנַתְּחוּ לִי" וְאֲנִי:<br>
+                        🔍 אֶסְבִּיר לָכֶם מָה כָּל מִלָּה אוֹמֶרֶת<br>
+                        🗣️ אֶקְרָא לָכֶם הַכֹּל בְּעִבְרִית<br>
+                        🎮 אֶעֱשֶׂה מִזֶּה כֵּיף כְּמוֹ מִשְׂחָק<br>
+                        💡 אֶתֵּן לָכֶם טִיפִּים נֶהֱדָרִים<br><br>
+                        
+                        <strong>🌟 בּוֹאוּ נַתְחִיל!</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="voice-controls" id="voiceControls">
+        <button class="voice-control-btn play-btn" id="playBtn" title="תַּתְחִילוּ לִקְרֹא">▶️</button>
+        <button class="voice-control-btn pause-btn" id="pauseBtn" title="תַּעֲצִירוּ">⏸️</button>
+        <button class="voice-control-btn stop-btn" id="stopBtn" title="תַּפְסִיקוּ">⏹️</button>
+    </div>
+
+    <script>
+        const codeInput = document.getElementById('codeInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const autoBtn = document.getElementById('autoBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const output = document.getElementById('output');
+        const loading = document.getElementById('loading');
+        const languageSelect = document.getElementById('languageSelect');
+        const voiceSpeed = document.getElementById('voiceSpeed');
+        const voiceControls = document.getElementById('voiceControls');
+
+        let currentAnalysis = '';
+        let currentUtterance = null;
+
+        // דוגמאות מתאימות לילדים
+        const examples = {
+            hello: `let name = "דני";
+console.log("שלום " + name + "!");
+console.log("איך אתה היום?");`,
+
+            math: `let apples = 5;
+let oranges = 3;
+let total = apples + oranges;
+console.log("יש לי " + total + " פירות");`,
+
+            colors: `let favoriteColor = "כחול";
+if (favoriteColor === "כחול") {
+    console.log("וואו! גם אני אוהב כחול!");
+} else {
+    console.log("איזה צבע יפה!");
+}`,
+
+            game: `let score = 0;
+let level = 1;
+
+function winPoints() {
+    score = score + 10;
+    console.log("כל הכבוד! יש לך " + score + " נקודות!");
+}
+
+winPoints();`,
+
+            story: `let hero = "הגיבור הקטן";
+let magic = "כוח קסום";
+
+console.log(hero + " מצא " + magic);
+console.log("עכשיו הוא יכול לעזור לכולם!")`
+        };
+
+        // מילון תרגום לעברית פונטית
+        const translations = {
+            'let': 'לֶט',
+            'const': 'קוֹנְסְט',
+            'var': 'וָאר',
+            'function': 'פַנְקְצִיָה',
+            'console.log': 'קוֹנְסוֹל-לוֹג',
+            'if': 'אִיף',
+            'else': 'אֶלְס',
+            'for': 'פוֹר',
+            'while': 'וַיְל',
+            'return': 'רִיטוּרְן',
+            'class': 'קְלָאס',
+            'def': 'דֶף',
+            'print': 'פְּרִינְט',
+            'true': 'טְרוּ',
+            'false': 'פוֹלְס',
+            'null': 'נַל',
+            'undefined': 'אַנְדִיפַיְינְד'
+        };
+
+        function loadExample(type) {
+            codeInput.value = examples[type];
+            // אוטו-ניתוח אחרי טעינת דוגמה
+            setTimeout(() => {
+                analyzeBtn.click();
+            }, 500);
+        }
+
+        function detectLanguage(code) {
+            if (code.includes('def ') && code.includes(':')) return 'Python';
+            if (code.includes('console.log') || code.includes('let ') || code.includes('function ')) return 'JavaScript';
+            if (code.includes('public class ') && code.includes('static void main')) return 'Java';
+            if (code.includes('<html') || code.includes('<!DOCTYPE')) return 'HTML';
+            if (code.includes('{') && code.includes('}') && code.includes(':')) return 'CSS';
+            return 'JavaScript';
+        }
+
+        function getPhoneticTranslation(word) {
+            const cleanWord = word.toLowerCase().replace(/[^a-z.]/g, '');
+            return translations[cleanWord] || word;
+        }
+
+        function explainForKids(line) {
+            const trimmed = line.trim();
+            let explanation = '';
+            
+            if (trimmed.includes('let ') || trimmed.includes('const ') || trimmed.includes('var ')) {
+                const varMatch = trimmed.match(/(let|const|var)\s+(\w+)/);
+                const keyword = varMatch ? varMatch[1] : 'let';
+                const varName = varMatch ? varMatch[2] : '';
+                
+                explanation = `🎒 <strong>זֶה יוֹצֵר קֻפְסָה חֲדָשָׁה!</strong><br>
+                <div class="phonetic-text">${getPhoneticTranslation(keyword)} = יוֹצֵר קֻפְסָה</div>
+                הַמִּלָּה "${keyword}" אוֹמֶרֶת לַמַּחְשֵׁב: "תַּכִּין לִי קֻפְסָה חֲדָשָׁה בְּשֵׁם ${varName}"<br>
+                זֶה כְּמוֹ לָשִׂים תָּוִית עַל קֻפְסָה שֶׁבָּהּ נוּכַל לְהַחְזִיק דְּבָרִים.`;
+            }
+            
+            else if (trimmed.includes('console.log')) {
+                explanation = `📢 <strong>זֶה אוֹמֵר לַמַּחְשֵׁב לְהַגִּיד מַשֶּׁהוּ!</strong><br>
+                <div class="phonetic-text">console.log = קוֹנְסוֹל-לוֹג = "תַּגִּיד זֶאת!"</div>
+                זֶה כְּמוֹ לְהַרִים יָד בַּכִּתָּה וְלוֹמַר מַשֶּׁהוּ בְּקוֹל רָם!<br>
+                הַמַּחְשֵׁב יַרְאֶה אֶת זֶה עַל הַמָּסָךְ.`;
+            }
+            
+            else if (trimmed.includes('function ')) {
+                const funcMatch = trimmed.match(/function\s+(\w+)/);
+                const funcName = funcMatch ? funcMatch[1] : '';
+                
+                explanation = `🎪 <strong>זֶה יוֹצֵר מַתְכּוֹן קַסְמִים!</strong><br>
+                <div class="phonetic-text">function = פַנְקְצִיָה = מַתְכּוֹן</div>
+                פַנְקְצִיָה זֶה כְּמוֹ מַתְכּוֹן לְעוֹגָה - רְשִׁימָה שֶׁל הוֹרָאוֹת!<br>
+                הַמַּתְכּוֹן "${funcName}" יוּכַל לְהִשָּׁמֵּר וְלִהְיוֹת בְּשִׁמּוּשׁ שׁוּב וְשׁוּב.`;
+            }
+            
+            else if (trimmed.includes('if ')) {
+                explanation = `🤔 <strong>זֶה עוֹזֵר לַמַּחְשֵׁב לְהַחְלִיט!</strong><br>
+                <div class="phonetic-text">if = אִיף = "אִם"</div>
+                זֶה כְּמוֹ לוֹמַר: "אִם הַגֶּשֶׁם יוֹרֵד, קַח מִטְרִיָּה"<br>
+                הַמַּחְשֵׁב בּוֹדֵק מַשֶּׁהוּ וְעַל פִּי זֶה מַחְלִיט מַה לַעֲשׂוֹת.`;
+            }
+            
+            else if (trimmed.includes('for ') || trimmed.includes('while ')) {
+                const keyword = trimmed.includes('for') ? 'for' : 'while';
+                explanation = `🔄 <strong>זֶה עוֹשֶׂה אוֹתוֹ דָּבָר הַרְבֵּה פְּעָמִים!</strong><br>
+                <div class="phonetic-text">${keyword} = ${getPhoneticTranslation(keyword)} = חֲזָרָה</div>
+                ז

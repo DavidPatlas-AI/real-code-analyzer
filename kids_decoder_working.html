@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מפענח קוד לילדים</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', Arial, sans-serif;
+            background: linear-gradient(45deg, #ff9a9e, #fecfef, #fad0c4);
+            margin: 0;
+            padding: 20px;
+            direction: rtl;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 4px solid #ff6b9d;
+        }
+        .header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 600px;
+        }
+        .input-side {
+            padding: 30px;
+            background: #f0f8ff;
+        }
+        .output-side {
+            padding: 30px;
+            background: #fff5f5;
+            overflow-y: auto;
+            max-height: 600px;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        select {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ff6b9d;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+        .file-upload {
+            margin-bottom: 20px;
+            padding: 20px;
+            border: 2px dashed #4facfe;
+            border-radius: 10px;
+            text-align: center;
+            background: #f8f9fa;
+        }
+        .file-input { display: none; }
+        .file-label {
+            padding: 10px 20px;
+            background: #4facfe;
+            color: white;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .code-input {
+            width: 100%;
+            height: 250px;
+            padding: 15px;
+            border: 2px solid #4facfe;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            direction: ltr;
+            text-align: left;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .analyze-btn { background: linear-gradient(45deg, #4facfe, #00f2fe); color: white; }
+        .voice-btn { background: linear-gradient(45deg, #ff6b9d, #ff8fab); color: white; }
+        .clear-btn { background: linear-gradient(45deg, #ffa726, #ffcc02); color: white; }
+        .save-btn { background: linear-gradient(45deg, #66bb6a, #81c784); color: white; }
+        .examples {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #4facfe;
+        }
+        .example-btn {
+            margin: 5px;
+            padding: 8px 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .analysis-block {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border-right: 4px solid #ff6b9d;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .block-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .code-line {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 10px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            direction: ltr;
+            text-align: left;
+        }
+        .explanation {
+            background: #f0f8ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            color: #444;
+            line-height: 1.6;
+        }
+        .phonetic {
+            background: #fff3e0;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #ff9800;
+            margin: 8px 0;
+            font-weight: bold;
+            color: #e65100;
+            text-align: center;
+        }
+        .hebrew-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #2d3748;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff6b9d;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @media (max-width: 768px) {
+            .main { grid-template-columns: 1fr; }
+            .buttons { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 מְפַעְנֵחַ קוֹד לַיְלָדִים</h1>
+            <p>מְנַתֵּחַ כָּל סוּג קוֹד וְקוֹבֶץ עִם הֶסְבֵּר בְּעִבְרִית מְנֻקֶּדֶת!</p>
+        </div>
+
+        <div class="main">
+            <div class="input-side">
+                <div class="section-title">📁 הַכְנָסַת קוֹד אוֹ קוֹבֶץ</div>
+                
+                <div class="controls">
+                    <select id="languageSelect">
+                        <option value="auto">🔍 זִהּוּי אוֹטוֹמָטִי</option>
+                        <option value="javascript">🟨 JavaScript</option>
+                        <option value="python">🐍 Python</option>
+                        <option value="java">☕ Java</option>
+                        <option value="csharp">🔷 C#</option>
+                        <option value="cpp">⚡ C++</option>
+                        <option value="html">🌐 HTML</option>
+                        <option value="css">🎨 CSS</option>
+                        <option value="php">🔵 PHP</option>
+                        <option value="sql">🗄️ SQL</option>
+                        <option value="json">📋 JSON</option>
+                        <option value="xml">📄 XML</option>
+                    </select>
+                    <select id="voiceSpeed">
+                        <option value="0.6">🐌 אִטִּי</option>
+                        <option value="0.8" selected>🚶 רָגִיל</option>
+                        <option value="1.0">🏃 מָהִיר</option>
+                    </select>
+                </div>
+
+                <div class="file-upload">
+                    <input type="file" id="fileInput" class="file-input" accept=".js,.py,.java,.html,.css,.cpp,.c,.php,.rb,.go,.rs,.swift,.kt,.sql,.json,.xml,.txt">
+                    <label for="fileInput" class="file-label">📁 בַּחְרוּ קוֹבֶץ</label>
+                    <div id="fileName"></div>
+                </div>
+
+                <textarea id="codeInput" class="code-input" placeholder="אוֹ הַדְבִּיקוּ כָּאן קוֹד..."></textarea>
+
+                <div class="buttons">
+                    <button id="analyzeBtn" class="btn analyze-btn">🔍 נַתֵּחַ</button>
+                    <button id="voiceBtn" class="btn voice-btn">🔊 הַקְרֵא</button>
+                    <button id="saveBtn" class="btn save-btn">💾 שְׁמֹר</button>
+                    <button id="clearBtn" class="btn clear-btn">🗑️ נַקֵּה</button>
+                </div>
+
+                <div class="examples">
+                    <strong>🎯 דֻּגְמָאוֹת:</strong><br>
+                    <button class="example-btn" onclick="loadExample('hello')">👋 בְּרָכָה</button>
+                    <button class="example-btn" onclick="loadExample('math')">🧮 חֶשְׁבּוֹן</button>
+                    <button class="example-btn" onclick="loadExample('game')">🎮 מִשְׂחָק</button>
+                    <button class="example-btn" onclick="loadExample('web')">🌐 אִינְטֶרְנֶט</button>
+                    <button class="example-btn" onclick="loadExample('class')">🏗️ מַחְלָקוֹת</button>
+                    <button class="example-btn" onclick="loadExample('json')">📋 נְתוּנִים</button>
+                </div>
+            </div>
+
+            <div class="output-side">
+                <div class="section-title">🎨 הֶסְבֵּר מְפֹרָט</div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div>מְנַתֵּחַ...</div>
+                </div>
+
+                <div id="output">
+                    <div class="hebrew-text">
+                        <strong>🎯 שָׁלוֹם יְלָדִים!</strong><br><br>
+                        אֲנִי מְפַעְנֵחַ קוֹד חָכָם! 🤖<br><br>
+                        <strong>מָה אֲנִי עוֹשֶׂה:</strong><br>
+                        🔍 מְנַתֵּחַ קוֹד בְּכָל שָׂפָה<br>
+                        🗣️ מַסְבִּיר בְּעִבְרִית מְנֻקֶּדֶת<br>
+                        🔊 קוֹרֵא בְּקוֹל רָם<br>
+                        📁 פּוֹתֵחַ קְבָצִים<br>
+                        💡 נוֹתֵן טִיפִּים<br><br>
+                        בּוֹאוּ נַתְחִיל!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const elements = {
+            codeInput: document.getElementById('codeInput'),
+            fileInput: document.getElementById('fileInput'),
+            fileName: document.getElementById('fileName'),
+            analyzeBtn: document.getElementById('analyzeBtn'),
+            voiceBtn: document.getElementById('voiceBtn'),
+            saveBtn: document.getElementById('saveBtn'),
+            clearBtn: document.getElementById('clearBtn'),
+            output: document.getElementById('output'),
+            loading: document.getElementById('loading'),
+            languageSelect: document.getElementById('languageSelect'),
+            voiceSpeed: document.getElementById('voiceSpeed')
+        };
+
+        let currentAnalysis = '';
+
+        const examples = {
+            hello: `let name = "דני";\nconsole.log("שלום " + name + "!");`,
+            math: `let a = 5;\nlet b = 3;\nlet sum = a + b;\nconsole.log("התוצאה: " + sum);`,
+            game: `let score = 0;\nfunction addPoint() {\n  score++;\n  console.log("נקודות: " + score);\n}\naddPoint();`,
+            web: `<html>\n<head><title>האתר שלי</title></head>\n<body>\n<h1>שלום עולם!</h1>\n</body>\n</html>`,
+            class: `class Person {\n  constructor(name) {\n    this.name = name;\n  }\n  sayHello() {\n    return "שלום " + this.name;\n  }\n}`,
+            json: `{\n  "name": "שרה",\n  "age": 10,\n  "hobbies": ["ציור", "קריאה"]\n}`
+        };
+
+        const translations = {
+            'let': 'לֶט (יְצִירַת מִשְׁתַּנֶּה)',
+            'const': 'קוֹנְסְט (קְבוֹעַ)',
+            'function': 'פַנְקְצִיָה (מַתְכּוֹן)',
+            'console.log': 'קוֹנְסוֹל-לוֹג (הַדְפָּסָה)',
+            'if': 'אִיף (תְּנַאי)',
+            'else': 'אֶלְס (אַחֶרֶת)',
+            'for': 'פוֹר (לוּלָאָה)',
+            'while': 'וַיְל (כָּל עוֹד)',
+            'return': 'רִיטוּרְן (הַחְזָרָה)',
+            'class': 'קְלָאס (מַחְלָקָה)',
+            'true': 'טְרוּ (אֱמֶת)',
+            'false': 'פוֹלְס (שֶׁקֶר)'
+        };
+
+        function loadExample(type) {
+            elements.codeInput.value = examples[type];
+        }
+
+        function detectLanguage(code) {
+            if (code.includes('def ') && code.includes(':')) return 'Python';
+            if (code.includes('console.log') || code.includes('let ') || code.includes('function ')) return 'JavaScript';
+            if (code.includes('public class ')) return 'Java';
+            if (code.includes('<html') || code.includes('<!DOCTYPE')) return 'HTML';
+            if (code.includes('{') && code.includes('}') && code.includes(':') && !code.includes('function')) return 'CSS';
+            if (code.startsWith('{') && code.includes('"')) return 'JSON';
+            return 'Text';
+        }
+
+        function explainLine(line) {
+            const trimmed = line.trim();
+            
+            if (trimmed.includes('let ') || trimmed.includes('const ')) {
+                return `🎒 <strong>יְצִירַת קֻפְסָה!</strong><br>
+                <div class="phonetic">let/const = לֶט/קוֹנְסְט = יוֹצֵר קֻפְסָה לְמֵידָע</div>
+                זֶה אוֹמֵר לַמַּחְשֵׁב: "תַּכִּין לִי קֻפְסָה חֲדָשָׁה לְהַחְזִיק מֵידָע"`;
+            }
+            
+            if (trimmed.includes('console.log')) {
+                return `📢 <strong>הַגָּדַת מַשֶּׁהוּ בְּקוֹל רָם!</strong><br>
+                <div class="phonetic">console.log = קוֹנְסוֹל-לוֹג = "תַּגִּיד זֶאת!"</div>
+                זֶה כְּמוֹ לְהַרִים יָד בַּכִּתָּה וְלוֹמַר מַשֶּׁהוּ לְכֻלָּם`;
+            }
+            
+            if (trimmed.includes('function ')) {
+                return `🎪 <strong>יְצִירַת מַתְכּוֹן קַסְמִים!</strong><br>
+                <div class="phonetic">function = פַנְקְצִיָה = מַתְכּוֹן</div>
+                פַנְקְצִיָה זֶה כְּמוֹ מַתְכּוֹן לְעוֹגָה - רְשִׁימָה שֶׁל הוֹרָאוֹת`;
+            }
+            
+            if (trimmed.includes('if ')) {
+                return `🤔 <strong>הַחְלָטָה חֲכָמָה!</strong><br>
+                <div class="phonetic">if = אִיף = "אִם"</div>
+                זֶה עוֹזֵר לַמַּחְשֵׁב לְהַחְלִיט מַה לַעֲשׂוֹת`;
+            }
+            
+            return `💻 <strong>פְּקֻדָּה לַמַּחְשֵׁב</strong><br>זֶה אוֹמֵר לַמַּחְשֵׁב לַעֲשׂוֹת מַשֶּׁהוּ מְסֻיָּם`;
+        }
+
+        function analyzeCode(code) {
+            const language = elements.languageSelect.value === 'auto' ? detectLanguage(code) : elements.languageSelect.options[elements.languageSelect.selectedIndex].text;
+            const lines = code.split('\n').filter(line => line.trim());
+            
+            let analysis = `<div class="analysis-block">
+                <div class="block-title">🔍 מֵידָע כְּלָלִי</div>
+                <div class="hebrew-text">
+                    שְׂפַת תִּכְנוּת: ${language}<br>
+                    מִסְפַּר שׁוּרוֹת: ${lines.length}<br>
+                    רֹמַת קֹשִׁי: ${lines.length > 15 ? 'מִתְקַדֵּם' : lines.length > 8 ? 'בֵּינוֹנִי' : 'פָּשׁוּט'}
+                </div>
+            </div>`;
+
+            analysis += `<div class="analysis-block">
+                <div class="block-title">🎯 מַטָּרַת הַקּוֹד</div>
+                <div class="hebrew-text">`;
+            
+            if (code.includes('console.log') && code.includes('שלום')) {
+                analysis += `👋 <strong>קוֹד בְּרָכָה:</strong> הַקּוֹד מַגִּיד שָׁלוֹם! זֶה טוֹב לְלִמּוּד.`;
+            } else if (code.includes('+') || code.includes('sum')) {
+                analysis += `🧮 <strong>קוֹד חִשּׁוּבִים:</strong> הַקּוֹד עוֹשֶׂה חֶשְׁבּוֹן כְּמוֹ מַחְשְׁבוֹן.`;
+            } else if (code.includes('<html')) {
+                analysis += `🌐 <strong>דַּף אִינְטֶרְנֶט:</strong> הַקּוֹד יוֹצֵר אֲתַר אִינְטֶרְנֶט.`;
+            } else if (code.includes('class ')) {
+                analysis += `🏗️ <strong>בְּנִיַּת דְּבָרִים:</strong> הַקּוֹד יוֹצֵר תַּבְנִיוֹת לִבְנוֹת דְּבָרִים.`;
+            } else {
+                analysis += `💻 <strong>תוֹכְנִית כְּלָלִית:</strong> הַקּוֹד מְלַמֵּד אֶת הַמַּחְשֵׁב מַה לַעֲשׂוֹת.`;
+            }
+            
+            analysis += `</div></div>`;
+
+            analysis += `<div class="analysis-block">
+                <div class="block-title">📝 הֶסְבֵּר שׁוּרָה אַחַר שׁוּרָה</div>`;
+            
+            lines.slice(0, 8).forEach((line, index) => {
+                if (line.trim() && !line.trim().startsWith('//')) {
+                    analysis += `
+                        <div class="code-line">${line}</div>
+                        <div class="explanation">${explainLine(line)}</div>
+                    `;
+                }
+            });
+            
+            analysis += `</div>`;
+
+            analysis += `<div class="analysis-block">
+                <div class="block-title">💡 טִיפִּים חֲשׁוּבִים</div>
+                <div class="hebrew-text">
+                    🎯 <strong>מִשְׁתַּנֶּה</strong> = קֻפְסָה לְמֵידָע<br>
+                    🔧 <strong>פוּנְקְצִיָה</strong> = מַתְכּוֹן לְפְעֻלּוֹת<br>
+                    🤔 <strong>תְּנַאי</strong> = הַחְלָטָה חֲכָמָה<br><br>
+                    <strong>🌟 מַצְלִיחִים נֶהֱדָר! תַּמְשִׁיכוּ!</strong>
+                </div>
+            </div>`;
+
+            return analysis;
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                speechSynthesis.cancel();
+                const cleanText = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'he-IL';
+                utterance.rate = parseFloat(elements.voiceSpeed.value);
+                utterance.pitch = 1.1;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // קובץ
+        elements.fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                elements.fileName.textContent = `📁 ${file.name}`;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    elements.codeInput.value = e.target.result;
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        // ניתוח
+        elements.analyzeBtn.addEventListener('click', () => {
+            const code = elements.codeInput.value.trim();
+            if (!code) {
+                alert('הַכְנִיסוּ קוֹד בַּבָּקָשָׁה');
+                return;
+            }
+
+            elements.loading.style.display = 'block';
+            elements.output.style.display = 'none';
+
+            setTimeout(() => {
+                currentAnalysis = analyzeCode(code);
+                elements.output.innerHTML = currentAnalysis;
+                elements.loading.style.display = 'none';
+                elements.output.style.display = 'block';
+                elements.voiceBtn.disabled = false;
+            }, 1000);
+        });
+
+        // קריאה
+        elements.voiceBtn.addEventListener('click', () => {
+            if (currentAnalysis) {
+                speakText(currentAnalysis);
+            } else {
+                alert('קֹדֶם נַתְּחוּ קוֹד');
+            }
+        });
+
+        // שמירה
+        elements.saveBtn.addEventListener('click', () => {
+            if (currentAnalysis) {
+                const blob = new Blob([currentAnalysis], {type: 'text/html'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'code_analysis.html';
+                a.click();
+            }
+        });
+
+        // ניקוי
+        elements.clearBtn.addEventListener('click', () => {
+            elements.codeInput.value = '';
+            elements.fileName.textContent = '';
+            elements.output.innerHTML = `<div class="hebrew-text">
+                <strong>🎯 שָׁלוֹם יְלָדִים!</strong><br><br>
+                אֲנִי מְפַעְנֵחַ קוֹד חָכָם! 🤖<br><br>
+                בּוֹאוּ נַתְחִיל לְנַתֵּחַ קוֹד יַחַד!
+            </div>`;
+            currentAnalysis = '';
+            elements.voiceBtn.disabled = true;
+            speechSynthesis.cancel();
+        });
+
+        elements.voiceBtn.disabled = true;
+    </script>
+</body>
+</html>

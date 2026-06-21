@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מפענח קוד אמיתי לילדים</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Comic Sans MS', Arial, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fad0c4 100%);
+            min-height: 100vh;
+            padding: 15px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+            border: 5px solid #ff6b9d;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 35px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '🔍✨💻🎯🚀';
+            position: absolute;
+            top: 10px;
+            animation: float 4s ease-in-out infinite;
+            font-size: 1.8rem;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        .header h1 { 
+            font-size: 2.8rem; 
+            margin-bottom: 15px; 
+            text-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header p { 
+            font-size: 1.3rem; 
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 750px;
+        }
+
+        .input-side {
+            padding: 35px;
+            background: linear-gradient(135deg, #e8f5e8 0%, #f0f8ff 100%);
+            border-left: 6px solid #4facfe;
+        }
+
+        .output-side {
+            padding: 35px;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe6f0 100%);
+            overflow-y: auto;
+            max-height: 750px;
+            border-right: 6px solid #ff6b9d;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #333;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .big-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #ff6b9d 0%, #4facfe 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .control-label {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        select {
+            padding: 15px;
+            border: 3px solid #ff6b9d;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            font-weight: bold;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 15px rgba(79, 172, 254, 0.4);
+            transform: scale(1.02);
+        }
+
+        .file-upload {
+            margin-bottom: 20px;
+            padding: 20px;
+            border: 3px dashed #4facfe;
+            border-radius: 15px;
+            text-align: center;
+            background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
+            transition: all 0.3s ease;
+        }
+
+        .file-upload:hover {
+            border-color: #ff6b9d;
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe6f0 100%);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            display: inline-block;
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .file-label:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .code-input {
+            width: 100%;
+            height: 320px;
+            padding: 20px;
+            border: 3px solid #4facfe;
+            border-radius: 15px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            resize: none;
+            background: white;
+            transition: all 0.3s ease;
+            direction: ltr;
+            text-align: left;
+            line-height: 1.6;
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: #ff6b9d;
+            box-shadow: 0 0 20px rgba(255, 107, 157, 0.3);
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 18px 20px;
+            border: none;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .analyze-btn { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .voice-btn { background: linear-gradient(135deg, #ff6b9d 0%, #ff8fab 100%); color: white; }
+        .clear-btn { background: linear-gradient(135deg, #ffa726 0%, #ffcc02 100%); color: white; }
+        .save-btn { background: linear-gradient(135deg, #66bb6a 0%, #81c784 100%); color: white; }
+
+        .btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .examples {
+            margin-top: 25px;
+            padding: 25px;
+            background: white;
+            border-radius: 20px;
+            border: 3px solid #4facfe;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .example-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+            text-align: center;
+        }
+
+        .example-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .example-category {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+        }
+
+        .category-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #495057;
+            text-align: center;
+        }
+
+        .example-btn {
+            display: block;
+            width: 100%;
+            margin: 5px 0;
+            padding: 8px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .example-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .analysis-block {
+            margin-bottom: 25px;
+            padding: 25px;
+            background: white;
+            border-radius: 20px;
+            border-right: 5px solid #ff6b9d;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .block-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .block-icon {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #4facfe 0%, #ff6b9d 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: white;
+        }
+
+        .code-line {
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            color: #e2e8f0;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            margin: 12px 0;
+            font-size: 1rem;
+            direction: ltr;
+            text-align: left;
+            overflow-x: auto;
+            border: 2px solid #4facfe;
+            position: relative;
+        }
+
+        .line-number {
+            position: absolute;
+            left: -35px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #ff6b9d;
+            color: white;
+            padding: 5px 8px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .explanation {
+            color: #444;
+            margin: 15px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
+            border-radius: 15px;
+            border-right: 4px solid #4facfe;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        .phonetic-text {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #ff9800;
+            margin: 10px 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #e65100;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.2);
+        }
+
+        .hebrew-text {
+            font-size: 1.2rem;
+            line-height: 2;
+            color: #2d3748;
+            font-weight: 500;
+        }
+
+        .file-info {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border: 3px solid #2196f3;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .language-features {
+            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+            border: 3px solid #9c27b0;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .features-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .feature-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            border-right: 3px solid #9c27b0;
+        }
+
+        .error-detection {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            border: 3px solid #f44336;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .suggestions {
+            background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+            border: 3px solid #4caf50;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #ff6b9d;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 25px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1024px) {
+            .main { grid-template-columns: 1fr; }
+            .controls { grid-template-columns: 1fr; }
+            .buttons { grid-template-columns: 1fr; }
+            .header h1 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 מְפַעְנֵחַ קוֹד אֲמִתִּי לַיְלָדִים</h1>
+            <p>מְנַתֵּחַ כָּל סוּג קוֹד וְקוֹבֶץ - עִם הֶסְבֵּר מְפֹרָט וּקְרִיאָה קוֹלִית!</p>
+        </div>
+
+        <div class="main">
+            <div class="input-side">
+                <div class="section-title">
+                    <div class="big-icon">📁</div>
+                    הַעֲלָאַת קוֹד אוֹ קוֹבֶץ
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <div class="control-label">🔍 סוּג הַקּוֹד</div>
+                        <select id="languageSelect">
+                            <option value="auto">🔍 זִהּוּי אוֹטוֹמָטִי</option>
+                            <option value="javascript">🟨 JavaScript (יָוָה-סְקְרִיפְּט)</option>
+                            <option value="python">🐍 Python (פַּיְתוֹן)</option>
+                            <option value="java">☕ Java (יָוָה)</option>
+                            <option value="csharp">🔷 C# (סִי-שַׁארְפ)</option>
+                            <option value="cpp">⚡ C++ (סִי-פְּלַס-פְּלַס)</option>
+                            <option value="html">🌐 HTML (אֵיְטְשׁ-אֵם-אֵל)</option>
+                            <option value="css">🎨 CSS (סִי-אֵס-אֵס)</option>
+                            <option value="php">🔵 PHP (פִי-אֵיְצ'-פִּי)</option>
+                            <option value="swift">🍎 Swift (סְוִיפְט)</option>
+                            <option value="kotlin">🤖 Kotlin (קוֹטְלִין)</option>
+                            <option value="go">🐹 Go (גוֹ)</option>
+                            <option value="rust">🦀 Rust (רַאסְט)</option>
+                            <option value="ruby">💎 Ruby (רוּבִי)</option>
+                            <option value="sql">🗄️ SQL (אֶס-קִיו-אֵל)</option>
+                            <option value="json">📋 JSON (יֵיסוֹן)</option>
+                            <option value="xml">📄 XML (אֶקְס-אֵם-אֵל)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-label">🔊 מְהִירוּת קְרִיאָה</div>
+                        <select id="voiceSpeed">
+                            <option value="0.5">🐌 מְאֹד אִטִּי</option>
+                            <option value="0.7" selected>🚶 אִטִּי (מוּמְלָץ)</option>
+                            <option value="0.9">🏃 רָגִיל</option>
+                            <option value="1.1">⚡ מָהִיר</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="file-upload">
+                    <input type="file" id="fileInput" class="file-input" accept=".js,.py,.java,.html,.css,.cpp,.c,.php,.rb,.go,.rs,.swift,.kt,.sql,.json,.xml,.txt">
+                    <label for="fileInput" class="file-label">📁 בַּחְרוּ קוֹבֶץ לְהַעֲלָאָה</label>
+                    <div id="fileName" style="margin-top: 10px; font-weight: bold; color: #666;"></div>
+                </div>
+
+                <textarea 
+                    id="codeInput" 
+                    class="code-input" 
+                    placeholder="אוֹ הַדְבִּיקוּ כָּאן אֶת הַקּוֹד שֶׁלָּכֶם..."
+                    dir="ltr"></textarea>
+
+                <div class="buttons">
+                    <button id="analyzeBtn" class="btn analyze-btn">🔍 נַתֵּחַ קוֹד</button>
+                    <button id="voiceBtn" class="btn voice-btn">🔊 קְרִיאָה קוֹלִית</button>
+                    <button id="saveBtn" class="btn save-btn">💾 שְׁמֹר תּוֹצָאוֹת</button>
+                    <button id="clearBtn" class="btn clear-btn">🗑️ נַקֵּה הַכֹּל</button>
+                </div>
+
+                <div class="examples">
+                    <div class="example-title">🎯 דֻּגְמָאוֹת קוֹד לְפִי נוֹשְׂאִים</div>
+                    <div class="example-categories">
+                        <div class="example-category">
+                            <div class="category-title">🌟 מַתְחִילִים</div>
+                            <button class="example-btn" onclick="loadExample('hello')">👋 בְּרָכָה</button>
+                            <button class="example-btn" onclick="loadExample('variables')">📦 מִשְׁתַּנִּים</button>
+                            <button class="example-btn" onclick="loadExample('math')">🧮 חִשּׁוּבִים</button>
+                        </div>
+                        
+                        <div class="example-category">
+                            <div class="category-title">🎮 מִשְׂחָקִים</div>
+                            <button class="example-btn" onclick="loadExample('game_simple')">🎯 מִשְׂחָק פָּשׁוּט</button>
+                            <button class="example-btn" onclick="loadExample('quiz')">❓ חִידוֹנִים</button>
+                            <button class="example-btn" onclick="loadExample('adventure')">🗺️ הַרְפַּתְקָה</button>
+                        </div>
+                        
+                        <div class="example-category">
+                            <div class="category-title">🌐 אִינְטֶרְנֶט</div>
+                            <button class="example-btn" onclick="loadExample('webpage')">📄 דַּף אִינְטֶרְנֶט</button>
+                            <button class="example-btn" onclick="loadExample('colors_css')">🎨 עִיצוּב צְבָעִים</button>
+                            <button class="example-btn" onclick="loadExample('animation')">✨ אַנִימַצְיָה</button>
+                        </div>
+                        
+                        <div class="example-category">
+                            <div class="category-title">🤖 מִתְקַדֵּם</div>
+                            <button class="example-btn" onclick="loadExample('class')">🏗️ מַחְלָקוֹת</button>
+                            <button class="example-btn" onclick="loadExample('api')">🔗 חִיבּוּר לְאִינְטֶרְנֶט</button>
+                            <button class="example-btn" onclick="loadExample('database')">🗄️ מַסְדֵּי נְתוּנִים</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="output-side">
+                <div class="section-title">
+                    <div class="big-icon">🎨</div>
+                    הֶסְבֵּר מְפֹרָט וְחֲכָם
+                </div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div class="hebrew-text">אֲנִי מְנַתֵּחַ אֶת הַקּוֹד שֶׁלָּכֶם בְּעֻמְקוּת...</div>
+                </div>
+
+                <div id="output" class="output">
+                    <div class="hebrew-text">
+                        <strong>🎯 בָּרוּכִים הַבָּאִים לִמְפַעְנֵחַ הַקּוֹד הַחֲכָם!</strong><br><br>
+                        
+                        אֲנִי מְפַעְנֵחַ קוֹד מִתְקַדֵּם שֶׁיָּכוֹל לַעֲזֹר לָכֶם לְהָבִין כָּל סוּג שֶׁל קוֹד! 🤖<br><br>
+                        
+                        <strong>🔍 מָה אֲנִי יָכוֹל לַעֲשׂוֹת:</strong><br>
+                        • לְנַתֵּחַ קוֹד בְּכָל שָׂפָה (JavaScript, Python, Java וְעוֹד)<br>
+                        • לְהַסְבִּיר כָּל שׁוּרָה בְּפָרוֹת וּבְעִבְרִית מְנֻקֶּדֶת<br>
+                        • לְזַהּוֹת שְׁגִיאוֹת וְלָתֵת הַצָּעוֹת לְתִקּוּן<br>
+                        • לְהַקְרִיא הַכֹּל בְּקוֹל רָם וּבְמְהִירוּת מֻתְאֶמֶת<br>
+                        • לְהַסְבִּיר עַל תְּכוּנוֹת הַשָּׂפָה וְאֵיךְ הִיא עוֹבֶדֶת<br>
+                        • לָתֵת דֻּגְמָאוֹת וְרַעְיוֹנוֹת לְשִׁפּוּר<br><br>
+                        
+                        <strong>📁 תּוֹמֵךְ בְּקָבָצִים:</strong><br>
+                        .js, .py, .java, .html, .css, .cpp, .php, .rb, .go, .rs, .swift, .kt, .sql, .json, .xml<br><br>
+                        
+                        <strong>🌟 בּוֹאוּ נַתְחִיל לִלְמֹד יַחַד!</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const codeInput = document.getElementById('codeInput');
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const output = document.getElementById('output');
+        const loading = document.getElementById('loading');
+        const languageSelect = document.getElementById('languageSelect');
+        const voiceSpeed = document.getElementById('voiceSpeed');
+
+        let currentAnalysis = '';
+        let currentUtterance = null;
+
+        // דוגמאות מתקדמות
+        const examples = {
+            hello: `// תוכנית ברכה פשוטה
+let name = "שרה";
+let age = 9;
+
+console.log("שלום " + name + "!");
+console.log("את בת " + age + " שנים");
+
+if (age >= 10) {
+    console.log("את כבר גדולה!");
+} else {
+    console.log("עוד מעט תהיי 10!");
+}`,
+
+            variables: `// למידה על משתנים
+let favoriteColor = "כחול";
+let luckyNumber = 7;
+let isHappy = true;
+let friends = ["דני", "מיכל", "רון"];
+
+console.log("הצבע הכי אהוב: " + favoriteColor);
+console.log("המספר המזל: " + luckyNumber);
+console.log("מספר חברים: " + friends.length);`,
+
+            math: `// מחשבון פשוט לילדים
+function calculate(num1, num2, operation) {
+    if (operation === "plus") {
+        return num1 + num2;
+    } else if (operation === "minus") {
+        return num1 - num2;
+    } else if (operation === "times") {
+        return num1 * num2;
+    }
+}
+
+let result1 = calculate(5, 3, "plus");
+let result2 = calculate(10, 4, "minus");
+
+console.log("5 + 3 = " + result1);
+console.log("10 - 4 = " + result2);`,
+
+            game_simple: `// משחק ניחושים פשוט
+let secretNumber = 7;
+let guess = 5;
+let attempts = 0;
+
+function checkGuess(userGuess) {
+    attempts++;
+    
+    if (userGuess === secretNumber) {

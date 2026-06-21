@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מפענח קוד לילדים</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Comic Sans MS', Arial, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 4px solid #ff6b9d;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .header p { font-size: 1.2rem; }
+
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 600px;
+        }
+
+        .input-side {
+            padding: 30px;
+            background: linear-gradient(135deg, #e8f5e8 0%, #f0f8ff 100%);
+        }
+
+        .output-side {
+            padding: 30px;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe6f0 100%);
+            overflow-y: auto;
+            max-height: 600px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .code-input {
+            width: 100%;
+            height: 250px;
+            padding: 20px;
+            border: 3px solid #4facfe;
+            border-radius: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: none;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .analyze-btn { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .voice-btn { background: linear-gradient(135deg, #ff6b9d 0%, #ff8fab 100%); color: white; }
+        .clear-btn { background: linear-gradient(135deg, #ffa726 0%, #ffcc02 100%); color: white; }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .examples {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            border: 2px solid #4facfe;
+        }
+
+        .example-btn {
+            display: inline-block;
+            margin: 5px;
+            padding: 8px 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .analysis-block {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            border-right: 4px solid #ff6b9d;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .block-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .code-line {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .explanation {
+            color: #444;
+            margin: 10px 0;
+            padding: 15px;
+            background: #f0f8ff;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .phonetic-text {
+            background: #fff3e0;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #ff9800;
+            margin: 8px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #e65100;
+            text-align: center;
+        }
+
+        .hebrew-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #2d3748;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff6b9d;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 מְפַעְנֵחַ קוֹד לַיְלָדִים</h1>
+            <p>בּוֹאוּ נִלְמַד תִּכְנוּת בְּצוּרָה כֵּיפִית!</p>
+        </div>
+
+        <div class="main">
+            <div class="input-side">
+                <div class="section-title">📝 שִׂימוּ כָּאן אֶת הַקּוֹד</div>
+                
+                <textarea 
+                    id="codeInput" 
+                    class="code-input" 
+                    placeholder="הַדְבִּיקוּ כָּאן אֶת הַקּוֹד שֶׁלָּכֶם..."
+                    dir="ltr"></textarea>
+
+                <div class="buttons">
+                    <button id="analyzeBtn" class="btn analyze-btn">🔍 תְּנַתְּחוּ לִי</button>
+                    <button id="voiceBtn" class="btn voice-btn">🔊 תִּקְרְאוּ לִי</button>
+                    <button id="clearBtn" class="btn clear-btn">🗑️ תְּנַקּוּ</button>
+                </div>
+
+                <div class="examples">
+                    <strong>🎯 דֻּגְמָאוֹת לְנִסּוּי:</strong><br>
+                    <button class="example-btn" onclick="loadExample('hello')">👋 בְּרָכָה</button>
+                    <button class="example-btn" onclick="loadExample('math')">🧮 חֶשְׁבּוֹן</button>
+                    <button class="example-btn" onclick="loadExample('colors')">🌈 צְבָעִים</button>
+                    <button class="example-btn" onclick="loadExample('game')">🎮 מִשְׂחָק</button>
+                </div>
+            </div>
+
+            <div class="output-side">
+                <div class="section-title">🎨 כָּאן אֲנִי אֶסְבִּיר לָכֶם</div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div class="hebrew-text">אֲנִי חוֹשֵׁב עַל הַקּוֹד שֶׁלָּכֶם...</div>
+                </div>
+
+                <div id="output" class="output">
+                    <div class="hebrew-text">
+                        <strong>🎯 שָׁלוֹם יְלָדִים יָקָרִים!</strong><br><br>
+                        אֲנִי הַמְּפַעְנֵחַ הַחֲכָם שֶׁלָּכֶם! 🤖<br><br>
+                        הַדְבִּיקוּ קוֹד וְלַחֲצוּ "תְּנַתְּחוּ לִי" וְאֲנִי:<br>
+                        🔍 אֶסְבִּיר לָכֶם מָה כָּל מִלָּה אוֹמֶרֶת<br>
+                        🗣️ אֶקְרָא לָכֶם הַכֹּל בְּעִבְרִית<br>
+                        🎮 אֶעֱשֶׂה מִזֶּה כֵּיף כְּמוֹ מִשְׂחָק<br><br>
+                        <strong>🌟 בּוֹאוּ נַתְחִיל!</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const codeInput = document.getElementById('codeInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const output = document.getElementById('output');
+        const loading = document.getElementById('loading');
+
+        let currentAnalysis = '';
+
+        const examples = {
+            hello: `let name = "דני";
+console.log("שלום " + name + "!");`,
+            
+            math: `let apples = 5;
+let oranges = 3;
+let total = apples + oranges;
+console.log("יש לי " + total + " פירות");`,
+            
+            colors: `let color = "כחול";
+if (color === "כחול") {
+    console.log("איזה צבע יפה!");
+}`,
+            
+            game: `let score = 0;
+function addPoints() {
+    score = score + 10;
+    console.log("יש לך " + score + " נקודות!");
+}
+addPoints();`
+        };
+
+        const translations = {
+            'let': 'לֶט',
+            'const': 'קוֹנְסְט',
+            'function': 'פַנְקְצִיָה',
+            'console.log': 'קוֹנְסוֹל-לוֹג',
+            'if': 'אִיף',
+            'return': 'רִיטוּרְן'
+        };
+
+        function loadExample(type) {
+            codeInput.value = examples[type];
+        }
+
+        function getPhonetic(word) {
+            return translations[word.toLowerCase()] || word;
+        }
+
+        function explainForKids(line) {
+            const trimmed = line.trim();
+            
+            if (trimmed.includes('let ')) {
+                const match = trimmed.match(/let\s+(\w+)/);
+                const varName = match ? match[1] : '';
+                return `🎒 <strong>זֶה יוֹצֵר קֻפְסָה חֲדָשָׁה!</strong><br>
+                <div class="phonetic-text">let = לֶט = יוֹצֵר קֻפְסָה</div>
+                הַמִּלָּה "let" אוֹמֶרֶת לַמַּחְשֵׁב: "תַּכִּין לִי קֻפְסָה בְּשֵׁם ${varName}"<br>
+                זֶה כְּמוֹ לָשִׂים תָּוִית עַל קֻפְסָה.`;
+            }
+            
+            if (trimmed.includes('console.log')) {
+                return `📢 <strong>זֶה אוֹמֵר לַמַּחְשֵׁב לְהַגִּיד מַשֶּׁהוּ!</strong><br>
+                <div class="phonetic-text">console.log = קוֹנְסוֹל-לוֹג = "תַּגִּיד!"</div>
+                זֶה כְּמוֹ לְהַרִים יָד בַּכִּתָּה וְלוֹמַר מַשֶּׁהוּ בְּקוֹל רָם!<br>
+                הַמַּחְשֵׁב יַרְאֶה אֶת זֶה עַל הַמָּסָךְ.`;
+            }
+            
+            if (trimmed.includes('function ')) {
+                const match = trimmed.match(/function\s+(\w+)/);
+                const funcName = match ? match[1] : '';
+                return `🎪 <strong>זֶה יוֹצֵר מַתְכּוֹן קַסְמִים!</strong><br>
+                <div class="phonetic-text">function = פַנְקְצִיָה = מַתְכּוֹן</div>
+                פַנְקְצִיָה זֶה כְּמוֹ מַתְכּוֹן לְעוֹגָה!<br>
+                הַמַּתְכּוֹן "${funcName}" אֶפְשָׁר לְהִשְׁתַּמֵּשׁ בּוֹ שׁוּב וְשׁוּב.`;
+            }
+            
+            if (trimmed.includes('if ')) {
+                return `🤔 <strong>זֶה עוֹזֵר לַמַּחְשֵׁב לְהַחְלִיט!</strong><br>
+                <div class="phonetic-text">if = אִיף = "אִם"</div>
+                זֶה כְּמוֹ לוֹמַר: "אִם הַגֶּשֶׁם יוֹרֵד, קַח מִטְרִיָּה"<br>
+                הַמַּחְשֵׁב בּוֹדֵק וּמַחְלִיט מַה לַעֲשׂוֹת.`;
+            }
+            
+            return `💻 <strong>זֶה שׁוּרָה שֶׁאוֹמֶרֶת לַמַּחְשֵׁב מַה לַעֲשׂוֹת</strong><br>
+            כָּל שׁוּרָה בַּקּוֹד זֶה כְּמוֹ הוֹרָאָה בִּמְתַכּוֹן.`;
+        }
+
+        function analyzeCode(code) {
+            const lines = code.split('\n').filter(line => line.trim() !== '');
+            
+            let analysis = `<div class="analysis-block">
+                <div class="block-title">🔍 מֵידָע עַל הַקּוֹד שֶׁלָּכֶם</div>
+                <div class="hebrew-text">
+                    מִסְפַּר שׁוּרוֹת: ${lines.length}<br>
+                    רֹמַת קֹשִׁי: ${lines.length > 10 ? 'מִתְקַדֵּם' : lines.length > 5 ? 'בֵּינוֹנִי' : 'פָּשׁוּט'}
+                </div>
+            </div>`;
+
+            // מטרת הקוד
+            let purpose = '';
+            if (code.includes('console.log') && code.includes('שלום')) {
+                purpose = '👋 <strong>קוֹד בְּרָכָה:</strong><br>הַקּוֹד הַזֶּה אוֹמֵר שָׁלוֹם! זֶה דֶּרֶךְ נֶהֱדֶרֶת לְהַתְחִיל לִלְמֹד תִּכְנוּת.';
+            } else if (code.includes('+') || code.includes('total')) {
+                purpose = '🧮 <strong>קוֹד חִשּׁוּבִים:</strong><br>הַקּוֹד הַזֶּה עוֹשֶׂה חֶשְׁבּוֹן! הוּא מְחַבֵּר מִסְפָּרִים כְּמוֹ מַחְשְׁבוֹן.';
+            } else if (code.includes('if')) {
+                purpose = '🤔 <strong>קוֹד הַחְלָטוֹת:</strong><br>הַקּוֹד הַזֶּה יוֹדֵעַ לְהַחְלִיט! הוּא בּוֹדֵק דְּבָרִים וּמַחְלִיט מַה לַעֲשׂוֹת.';
+            } else if (code.includes('function')) {
+                purpose = '🎪 <strong>קוֹד מַתְכּוֹנִים:</strong><br>הַקּוֹד הַזֶּה יוֹצֵר מַתְכּוֹנִים! אֶפְשָׁר לְהִשְׁתַּמֵּשׁ בָּהֶם שׁוּב וְשׁוּב.';
+            } else {
+                purpose = '💻 <strong>קוֹד כְּלָלִי:</strong><br>הַקּוֹד הַזֶּה מְלַמֵּד אֶת הַמַּחְשֵׁב לַעֲשׂוֹת דְּבָרִים!';
+            }
+
+            analysis += `<div class="analysis-block">
+                <div class="block-title">🎯 מָה הַקּוֹד עוֹשֶׂה?</div>
+                <div class="hebrew-text">${purpose}</div>
+            </div>`;
+
+            // ניתוח שורות
+            analysis += `<div class="analysis-block">
+                <div class="block-title">📝 הֶסְבֵּר שׁוּרָה אַחַר שׁוּרָה</div>`;
+            
+            lines.slice(0, 6).forEach((line, index) => {
+                if (line.trim() && !line.trim().startsWith('//')) {
+                    const explanation = explainForKids(line);
+                    analysis += `
+                        <div class="code-line">${line}</div>
+                        <div class="explanation">${explanation}</div>
+                    `;
+                }
+            });
+            
+            analysis += `</div>`;
+
+            // טיפים
+            analysis += `<div class="analysis-block">
+                <div class="block-title">💡 טִיפִּים לַיְלָדִים</div>
+                <div class="hebrew-text">
+                    🎯 <strong>מָה זֶה מִשְׁתַּנֶּה?</strong> זֶה כְּמוֹ קֻפְסָה שֶׁמַּחְזִיקָה דְּבָרִים<br>
+                    🔧 <strong>מָה זֶה פוּנְקְצִיָה?</strong> זֶה כְּמוֹ מַתְכּוֹן שֶׁאֶפְשָׁר לְהִשְׁתַּמֵּשׁ בּוֹ<br>
+                    🤔 <strong>מָה זֶה תְּנַאי?</strong> זֶה עוֹזֵר לְהַחְלִיט מַה לַעֲשׂוֹת<br><br>
+                    <strong>🌟 אַתֶּם עוֹשִׂים נֶהֱדָר! תַּמְשִׁיכוּ לִלְמֹד!</strong>
+                </div>
+            </div>`;
+
+            return analysis;
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                speechSynthesis.cancel();
+                
+                const cleanText = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                
+                utterance.lang = 'he-IL';
+                utterance.rate = 0.7;
+                utterance.pitch = 1.1;
+                utterance.volume = 1;
+                
+                utterance.onstart = () => {
+                    voiceBtn.textContent = '⏸️ עוֹצֵר';
+                };
+                
+                utterance.onend = () => {
+                    voiceBtn.textContent = '🔊 תִּקְרְאוּ לִי';
+                };
+                
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('הַדְּפַדְפָן לֹא תּוֹמֵךְ בִּקְרִיאָה קוֹלִית');
+            }
+        }
+
+        // אירועים
+        analyzeBtn.addEventListener('click', () => {
+            const code = codeInput.value.trim();
+            
+            if (!code) {
+                alert('אָנָא הַכְנִיסוּ קוֹד לְנִתּוּחַ');
+                return;
+            }
+
+            loading.style.display = 'block';
+            output.style.display = 'none';
+            analyzeBtn.disabled = true;
+
+            setTimeout(() => {
+                const analysis = analyzeCode(code);
+                currentAnalysis = analysis;
+                output.innerHTML = analysis;
+                
+                loading.style.display = 'none';
+                output.style.display = 'block';
+                analyzeBtn.disabled = false;
+                voiceBtn.disabled = false;
+            }, 1000);
+        });
+
+        voiceBtn.addEventListener('click', () => {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+                voiceBtn.textContent = '🔊 תִּקְרְאוּ לִי';
+            } else if (currentAnalysis) {
+                speakText(currentAnalysis);
+            } else {
+                alert('קֹדֶם נַתְּחוּ אֶת הַקּוֹד');
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            codeInput.value = '';
+            output.innerHTML = `<div class="hebrew-text">
+                <strong>🎯 שָׁלוֹם יְלָדִים יָקָרִים!</strong><br><br>
+                אֲנִי הַמְּפַעְנֵחַ הַחֲכָם! 🤖<br><br>
+                הַדְבִּיקוּ קוֹד וְאֲנִי אֶסְבִּיר לָכֶם הַכֹּל!
+            </div>`;
+            currentAnalysis = '';
+            voiceBtn.disabled = true;
+            speechSynthesis.cancel();
+        });
+
+        codeInput.addEventListener('input', () => {
+            analyzeBtn.disabled = codeInput.value.trim() === '';
+        });
+
+        voiceBtn.disabled = true;
+    </script>
+</body>
+</html>

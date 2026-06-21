@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מפענח קוד לילדים</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            direction: rtl;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 10px;
+        }
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .input-area, .output-area {
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+        }
+        .input-area { background: #f0f8ff; }
+        .output-area { background: #fff5f5; overflow-y: auto; max-height: 500px; }
+        select, textarea, button {
+            width: 100%;
+            margin: 10px 0;
+            padding: 12px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        textarea { height: 200px; font-family: monospace; direction: ltr; text-align: left; }
+        button {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { transform: translateY(-2px); }
+        .example-btn {
+            width: auto;
+            display: inline-block;
+            margin: 5px;
+            padding: 8px 15px;
+            background: #667eea;
+        }
+        .analysis {
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-right: 4px solid #ff6b9d;
+        }
+        .code-line {
+            background: #2d3748;
+            color: white;
+            padding: 8px;
+            margin: 8px 0;
+            border-radius: 5px;
+            font-family: monospace;
+            direction: ltr;
+            text-align: left;
+        }
+        .explanation {
+            background: #f0f8ff;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            color: #333;
+        }
+        .phonetic {
+            background: #fff3e0;
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            color: #e65100;
+        }
+        @media (max-width: 768px) {
+            .main { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 מפענח קוד לילדים</h1>
+            <p>מסביר קוד בעברית בצורה פשוטה וכיפית!</p>
+        </div>
+
+        <div class="main">
+            <div class="input-area">
+                <h3>📝 הכניסו קוד כאן</h3>
+                
+                <select id="language">
+                    <option value="auto">🔍 זיהוי אוטומטי</option>
+                    <option value="javascript">🟨 JavaScript (יָוָה-סְקְרִיפְט)</option>
+                    <option value="python">🐍 Python (פַּיְתוֹן)</option>
+                    <option value="java">☕ Java (יָוָה)</option>
+                    <option value="html">🌐 HTML (אֵיְטְשׁ-אֵם-אֵל)</option>
+                    <option value="css">🎨 CSS (סִי-אֵס-אֵס)</option>
+                </select>
+
+                <textarea id="codeInput" placeholder="הדביקו כאן את הקוד שלכם..."></textarea>
+
+                <button onclick="analyzeCode()">🔍 נתחו את הקוד</button>
+                <button onclick="speakAnalysis()">🔊 תקראו לי</button>
+                <button onclick="clearAll()">🗑️ נקו הכול</button>
+
+                <div>
+                    <strong>דוגמאות:</strong><br>
+                    <button class="example-btn" onclick="loadExample('hello')">👋 ברכה</button>
+                    <button class="example-btn" onclick="loadExample('math')">🧮 חשבון</button>
+                    <button class="example-btn" onclick="loadExample('web')">🌐 אתר</button>
+                </div>
+            </div>
+
+            <div class="output-area">
+                <h3>🎨 הסבר הקוד</h3>
+                <div id="output">
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <h2>🎯 שלום ילדים!</h2>
+                        <p>אני מפענח הקוד החכם שלכם! 🤖</p>
+                        <p>הכניסו קוד ואני אסביר לכם מה הוא עושה</p>
+                        <p>בעברית פשוטה וכיפית! 🌟</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const examples = {
+            hello: `let name = "דני";\nconsole.log("שלום " + name + "!");`,
+            math: `let a = 5;\nlet b = 3;\nlet sum = a + b;\nconsole.log("התוצאה: " + sum);`,
+            web: `<h1>האתר שלי</h1>\n<p>שלום עולם!</p>\n<button>לחצו כאן</button>`
+        };
+
+        let currentAnalysis = '';
+
+        function loadExample(type) {
+            document.getElementById('codeInput').value = examples[type];
+        }
+
+        function detectLanguage(code) {
+            if (code.includes('console.log') || code.includes('let ')) return 'JavaScript';
+            if (code.includes('def ') && code.includes(':')) return 'Python';
+            if (code.includes('<') && code.includes('>')) return 'HTML';
+            return 'קוד כללי';
+        }
+
+        function explainLine(line) {
+            const l = line.trim();
+            
+            if (l.includes('let ') || l.includes('const ')) {
+                return {
+                    type: '🎒 יצירת קופסה למידע',
+                    phonetic: 'let = לֶט = יוצר קופסה',
+                    explanation: 'זה אומר למחשב: "תכין לי קופסה חדשה להחזיק מידע"'
+                };
+            }
+            
+            if (l.includes('console.log')) {
+                return {
+                    type: '📢 הודעה למסך',
+                    phonetic: 'console.log = קוֹנְסוֹל-לוֹג = "תגיד זאת!"',
+                    explanation: 'זה כמו להרים יד בכיתה ולומר משהו בקול רם'
+                };
+            }
+            
+            if (l.includes('function ')) {
+                return {
+                    type: '🎪 יצירת מתכון קסמים',
+                    phonetic: 'function = פַנְקְצִיָה = מתכון',
+                    explanation: 'פונקציה זה כמו מתכון לעוגה - רשימה של הוראות'
+                };
+            }
+            
+            if (l.includes('<h1>') || l.includes('<p>')) {
+                return {
+                    type: '🌐 כותרת או טקסט באתר',
+                    phonetic: 'h1/p = כותרת/פסקה',
+                    explanation: 'זה אומר לדפדפן איך להראות את הטקסט באתר'
+                };
+            }
+            
+            if (l.includes('<button>')) {
+                return {
+                    type: '🔘 כפתור באתר',
+                    phonetic: 'button = בַּטוֹן = כפתור',
+                    explanation: 'זה יוצר כפתור שאפשר ללחוץ עליו באתר'
+                };
+            }
+            
+            return {
+                type: '💻 פקודה למחשב',
+                phonetic: '',
+                explanation: 'זה אומר למחשב לעשות משהו מסוים'
+            };
+        }
+
+        function analyzeCode() {
+            const code = document.getElementById('codeInput').value.trim();
+            if (!code) {
+                alert('אנא הכניסו קוד לניתוח');
+                return;
+            }
+
+            const language = detectLanguage(code);
+            const lines = code.split('\n').filter(line => line.trim());
+            
+            let analysis = `<div class="analysis">
+                <h3>🔍 מידע כללי</h3>
+                <p><strong>שפת תכנות:</strong> ${language}</p>
+                <p><strong>מספר שורות:</strong> ${lines.length}</p>
+            </div>`;
+
+            // מטרת הקוד
+            let purpose = 'תוכנית מחשב כללית';
+            if (code.includes('שלום') || code.includes('hello')) {
+                purpose = '👋 תוכנית ברכה - אומרת שלום';
+            } else if (code.includes('+') || code.includes('sum')) {
+                purpose = '🧮 תוכנית חשבון - עושה חישובים';
+            } else if (code.includes('<h1>') || code.includes('<p>')) {
+                purpose = '🌐 דף אינטרנט - יוצר אתר';
+            }
+
+            analysis += `<div class="analysis">
+                <h3>🎯 מה הקוד עושה</h3>
+                <p>${purpose}</p>
+            </div>`;
+
+            // ניתוח שורות
+            analysis += `<div class="analysis"><h3>📝 הסבר שורה אחר שורה</h3>`;
+            
+            lines.slice(0, 6).forEach((line, index) => {
+                if (line.trim()) {
+                    const explanation = explainLine(line);
+                    analysis += `
+                        <div class="code-line">${index + 1}. ${line}</div>
+                        <div class="explanation">
+                            <strong>${explanation.type}</strong><br>
+                            ${explanation.phonetic ? `<div class="phonetic">${explanation.phonetic}</div>` : ''}
+                            ${explanation.explanation}
+                        </div>
+                    `;
+                }
+            });
+            
+            analysis += `</div>`;
+
+            // טיפים
+            analysis += `<div class="analysis">
+                <h3>💡 טיפים חשובים</h3>
+                <p>🎯 <strong>משתנה</strong> = קופסה למידע</p>
+                <p>🔧 <strong>פונקציה</strong> = מתכון לפעולות</p>
+                <p>🤔 <strong>תנאי</strong> = החלטה חכמה</p>
+                <p><strong>🌟 אתם עושים נהדר! תמשיכו ללמוד!</strong></p>
+            </div>`;
+
+            document.getElementById('output').innerHTML = analysis;
+            currentAnalysis = analysis;
+        }
+
+        function speakAnalysis() {
+            if (!currentAnalysis) {
+                alert('קודם נתחו קוד');
+                return;
+            }
+
+            if ('speechSynthesis' in window) {
+                const text = currentAnalysis.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'he-IL';
+                utterance.rate = 0.8;
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('הדפדפן לא תומך בקריאה קולית');
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('codeInput').value = '';
+            document.getElementById('output').innerHTML = `
+                <div style="text-align: center; padding: 40px; color: #666;">
+                    <h2>🎯 שלום ילדים!</h2>
+                    <p>אני מפענח הקוד החכם שלכם! 🤖</p>
+                    <p>הכניסו קוד ואני אסביר לכם מה הוא עושה</p>
+                </div>
+            `;
+            currentAnalysis = '';
+            speechSynthesis.cancel();
+        }
+    </script>
+</body>
+</html>

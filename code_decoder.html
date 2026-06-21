@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מפענח קוד - Code Decoder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            min-height: 600px;
+        }
+
+        .input-section, .output-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .language-select {
+            margin-bottom: 15px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .code-input {
+            flex: 1;
+            padding: 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: none;
+            background: #f8f9fa;
+            transition: border-color 0.3s ease;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: #4facfe;
+            background: white;
+        }
+
+        .analyze-btn {
+            margin-top: 15px;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .output {
+            flex: 1;
+            padding: 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 15px;
+            background: #f8f9fa;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4facfe;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .example-codes {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .example-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .example-btn {
+            display: inline-block;
+            margin: 5px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .example-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 172, 254, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .analysis-section {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #4facfe;
+        }
+
+        .analysis-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .function-item {
+            margin-bottom: 15px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .function-name {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .function-description {
+            color: #555;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 מפענח קוד</h1>
+            <p>הכנס קוד וקבל הסבר מפורט על הפונקציות והלוגיקה</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <div class="section-title">
+                    <div class="icon">📝</div>
+                    הכנס קוד לניתוח
+                </div>
+                
+                <div class="language-select">
+                    <select id="languageSelect">
+                        <option value="auto">זיהוי אוטומטי</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="python">Python</option>
+                        <option value="java">Java</option>
+                        <option value="csharp">C#</option>
+                        <option value="cpp">C++</option>
+                        <option value="php">PHP</option>
+                        <option value="ruby">Ruby</option>
+                        <option value="go">Go</option>
+                        <option value="rust">Rust</option>
+                        <option value="swift">Swift</option>
+                    </select>
+                </div>
+
+                <textarea 
+                    id="codeInput" 
+                    class="code-input" 
+                    placeholder="הדבק את הקוד שלך כאן..."
+                    dir="ltr"></textarea>
+
+                <button id="analyzeBtn" class="analyze-btn">🔍 נתח קוד</button>
+
+                <div class="example-codes">
+                    <div class="example-title">דוגמאות קוד:</div>
+                    <button class="example-btn" onclick="loadExample('javascript')">JavaScript</button>
+                    <button class="example-btn" onclick="loadExample('python')">Python</button>
+                    <button class="example-btn" onclick="loadExample('java')">Java</button>
+                    <button class="example-btn" onclick="loadExample('csharp')">C#</button>
+                </div>
+            </div>
+
+            <div class="output-section">
+                <div class="section-title">
+                    <div class="icon">📊</div>
+                    ניתוח הקוד
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div>מנתח את הקוד...</div>
+                </div>
+
+                <div id="output" class="output">
+                    הכנס קוד ולחץ על "נתח קוד" כדי לקבל הסבר מפורט.
+                    
+                    המפענח יספק לך:
+                    • זיהוי שפת התכנות
+                    • הסבר על מטרת הקוד
+                    • פירוט כל הפונקציות
+                    • הסבר על המבנה והלוגיקה
+                    • זיהוי משתנים ופרמטרים
+                    • הצעות לשיפור (אם יש)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const codeInput = document.getElementById('codeInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const output = document.getElementById('output');
+        const loading = document.getElementById('loading');
+        const languageSelect = document.getElementById('languageSelect');
+
+        const examples = {
+            javascript: `function calculateFactorial(n) {
+    if (n <= 1) {
+        return 1;
+    }
+    return n * calculateFactorial(n - 1);
+}
+
+function fibonacci(n) {
+    if (n <= 1) return n;
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+const numbers = [1, 2, 3, 4, 5];
+const doubled = numbers.map(x => x * 2);
+console.log(doubled);`,
+
+            python: `def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        for j in range(0, n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+    return arr
+
+class Person:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+    
+    def greet(self):
+        return f"Hello, I'm {self.name} and I'm {self.age} years old"
+
+# Example usage
+numbers = [64, 34, 25, 12, 22, 11, 90]
+sorted_numbers = bubble_sort(numbers)
+print(sorted_numbers)`,
+
+            java: `public class Calculator {
+    public static int add(int a, int b) {
+        return a + b;
+    }
+    
+    public static int multiply(int a, int b) {
+        return a * b;
+    }
+    
+    public static double divide(double a, double b) {
+        if (b == 0) {
+            throw new IllegalArgumentException("Cannot divide by zero");
+        }
+        return a / b;
+    }
+    
+    public static void main(String[] args) {
+        System.out.println("Addition: " + add(5, 3));
+        System.out.println("Multiplication: " + multiply(4, 7));
+        System.out.println("Division: " + divide(10, 2));
+    }
+}`,
+
+            csharp: `using System;
+using System.Collections.Generic;
+
+public class StudentManager {
+    private List<Student> students = new List<Student>();
+    
+    public void AddStudent(string name, int grade) {
+        students.Add(new Student(name, grade));
+    }
+    
+    public double GetAverageGrade() {
+        if (students.Count == 0) return 0;
+        
+        double sum = 0;
+        foreach (var student in students) {
+            sum += student.Grade;
+        }
+        return sum / students.Count;
+    }
+}
+
+public class Student {
+    public string Name { get; set; }
+    public int Grade { get; set; }
+    
+    public Student(string name, int grade) {
+        Name = name;
+        Grade = grade;
+    }
+}`
+        };
+
+        function loadExample(language) {
+            codeInput.value = examples[language];
+            languageSelect.value = language;
+        }
+
+        function detectLanguage(code) {
+            // Simple language detection based on syntax patterns
+            if (code.includes('def ') && code.includes(':')) return 'Python';
+            if (code.includes('function ') || code.includes('const ') || code.includes('let ')) return 'JavaScript';
+            if (code.includes('public class ') && code.includes('static void main')) return 'Java';
+            if (code.includes('using System') || code.includes('public class ')) return 'C#';
+            if (code.includes('#include') || code.includes('int main()')) return 'C++';
+            if (code.includes('<?php')) return 'PHP';
+            if (code.includes('func ') && code.includes('package main')) return 'Go';
+            if (code.includes('fn ') && code.includes('let ')) return 'Rust';
+            return 'Unknown';
+        }
+
+        function analyzeFunctions(code) {
+            const functions = [];
+            
+            // JavaScript functions
+            const jsMatches = code.match(/function\s+(\w+)\s*\([^)]*\)\s*{[^}]*}/g);
+            if (jsMatches) {
+                jsMatches.forEach(match => {
+                    const name = match.match(/function\s+(\w+)/)[1];
+                    functions.push({
+                        name: name,
+                        type: 'Function',
+                        description: `פונקציה בשם ${name} - מבצעת פעולה ספציפית`
+                    });
+                });
+            }
+
+            // Python functions
+            const pyMatches = code.match(/def\s+(\w+)\s*\([^)]*\):/g);
+            if (pyMatches) {
+                pyMatches.forEach(match => {
+                    const name = match.match(/def\s+(\w+)/)[1];
+                    functions.push({
+                        name: name,
+                        type: 'Function',
+                        description: `פונקציה בשם ${name} - מבצעת פעולה ספציפית`
+                    });
+                });
+            }
+
+            // Java methods
+            const javaMatches = code.match(/(public|private|protected)?\s*(static)?\s*\w+\s+(\w+)\s*\([^)]*\)\s*{/g);
+            if (javaMatches) {
+                javaMatches.forEach(match => {
+                    const name = match.match(/\s(\w+)\s*\(/)[1];
+                    if (name !== 'if' && name !== 'for' && name !== 'while') {
+                        functions.push({
+                            name: name,
+                            type: 'Method',
+                            description: `מתודה בשם ${name} - מבצעת פעולה ספציפית`
+                        });
+                    }
+                });
+            }
+
+            return functions;
+        }
+
+        function analyzeCode(code) {
+            const language = languageSelect.value === 'auto' ? detectLanguage(code) : languageSelect.options[languageSelect.selectedIndex].text;
+            const functions = analyzeFunctions(code);
+            
+            let analysis = `<div class="analysis-section">
+                <div class="analysis-title">🔍 ניתוח כללי</div>
+                <strong>שפת תכנות:</strong> ${language}<br>
+                <strong>מספר שורות:</strong> ${code.split('\n').length}<br>
+                <strong>מספר פונקציות:</strong> ${functions.length}
+            </div>`;
+
+            if (functions.length > 0) {
+                analysis += `<div class="analysis-section">
+                    <div class="analysis-title">🔧 פונקציות שנמצאו</div>`;
+                
+                functions.forEach(func => {
+                    analysis += `<div class="function-item">
+                        <div class="function-name">${func.name}</div>
+                        <div class="function-description">${func.description}</div>
+                    </div>`;
+                });
+                
+                analysis += `</div>`;
+            }
+
+            // Add detailed analysis based on code content
+            let purpose = 'הקוד מבצע מגוון פעולות תכנות';
+            
+            if (code.includes('sort') || code.includes('bubble')) {
+                purpose = 'הקוד מיועד למיון מערכים או רשימות';
+            } else if (code.includes('factorial') || code.includes('fibonacci')) {
+                purpose = 'הקוד מיועד לחישובים מתמטיים';
+            } else if (code.includes('class') || code.includes('Student') || code.includes('Person')) {
+                purpose = 'הקוד מגדיר מחלקות לניהול אובייקטים';
+            } else if (code.includes('calculator') || code.includes('add') || code.includes('multiply')) {
+                purpose = 'הקוד מיועד לפעולות חשבון';
+            }
+
+            analysis += `<div class="analysis-section">
+                <div class="analysis-title">🎯 מטרת הקוד</div>
+                ${purpose}
+            </div>`;
+
+            // Variables analysis
+            const variables = [];
+            const varMatches = code.match(/\b(let|const|var|int|double|string|float)\s+(\w+)/g);
+            if (varMatches) {
+                varMatches.forEach(match => {
+                    const varName = match.split(' ')[1];
+                    variables.push(varName);
+                });
+            }
+
+            if (variables.length > 0) {
+                analysis += `<div class="analysis-section">
+                    <div class="analysis-title">📊 משתנים שנמצאו</div>
+                    ${variables.slice(0, 10).join(', ')}${variables.length > 10 ? '...' : ''}
+                </div>`;
+            }
+
+            // Suggestions
+            analysis += `<div class="analysis-section">
+                <div class="analysis-title">💡 הצעות לשיפור</div>
+                • הוספת הערות לקוד לבהירות רבה יותר<br>
+                • בדיקת קלט משתמש למניעת שגיאות<br>
+                • שימוש בשמות משתנים מתארים<br>
+                • הוספת טיפול בשגיאות (Error Handling)
+            </div>`;
+
+            return analysis;
+        }
+
+        analyzeBtn.addEventListener('click', () => {
+            const code = codeInput.value.trim();
+            
+            if (!code) {
+                alert('אנא הכנס קוד לניתוח');
+                return;
+            }
+
+            // Show loading
+            loading.style.display = 'block';
+            output.style.display = 'none';
+            analyzeBtn.disabled = true;
+
+            // Simulate analysis time
+            setTimeout(() => {
+                const analysis = analyzeCode(code);
+                output.innerHTML = analysis;
+                
+                // Hide loading
+                loading.style.display = 'none';
+                output.style.display = 'block';
+                analyzeBtn.disabled = false;
+            }, 1500);
+        });
+
+        // Enable analyze button when code is entered
+        codeInput.addEventListener('input', () => {
+            analyzeBtn.disabled = codeInput.value.trim() === '';
+        });
+    </script>
+</body>
+</html>

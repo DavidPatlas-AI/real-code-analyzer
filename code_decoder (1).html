@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מפענח קוד - Code Decoder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            min-height: 600px;
+        }
+
+        .input-section, .output-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .language-select {
+            margin-bottom: 15px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .code-input {
+            flex: 1;
+            padding: 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: none;
+            background: #f8f9fa;
+            transition: border-color 0.3s ease;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: #4facfe;
+            background: white;
+        }
+
+        .analyze-btn {
+            margin-top: 15px;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .output {
+            flex: 1;
+            padding: 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 15px;
+            background: #f8f9fa;
+            overflow-y: auto;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4facfe;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .example-codes {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .example-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .example-btn {
+            display: inline-block;
+            margin: 5px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .example-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 172, 254, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .analysis-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            border-left: 5px solid #4facfe;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .analysis-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .code-line-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .code-line {
+            font-family: 'Courier New', monospace;
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .line-explanation {
+            color: #555;
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        .function-item {
+            margin-bottom: 20px;
+            padding: 18px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .function-name {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .function-description {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .execution-step {
+            margin-bottom: 12px;
+            padding: 12px;
+            background: linear-gradient(90deg, #f0f8ff 0%, #e6f3ff 100%);
+            border-right: 4px solid #4facfe;
+            border-radius: 6px;
+        }
+
+        .step-number {
+            font-weight: bold;
+            color: #4facfe;
+            margin-left: 8px;
+        }
+
+        .variable-item {
+            display: inline-block;
+            margin: 5px;
+            padding: 8px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 מפענח קוד מתקדם</h1>
+            <p>הכנס קוד וקבל הסבר מפורט ופשוט - גם למתחילים!</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <div class="section-title">
+                    <div class="icon">📝</div>
+                    הכנס קוד לניתוח
+                </div>
+                
+                <div class="language-select">
+                    <select id="languageSelect">
+                        <option value="auto">זיהוי אוטומטי</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="python">Python</option>
+                        <option value="java">Java</option>
+                        <option value="csharp">C#</option>
+                        <option value="cpp">C++</option>
+                        <option value="php">PHP</option>
+                        <option value="ruby">Ruby</option>
+                        <option value="go">Go</option>
+                        <option value="rust">Rust</option>
+                        <option value="swift">Swift</option>
+                    </select>
+                </div>
+
+                <textarea 
+                    id="codeInput" 
+                    class="code-input" 
+                    placeholder="הדבק את הקוד שלך כאן..."
+                    dir="ltr"></textarea>
+
+                <button id="analyzeBtn" class="analyze-btn">🔍 נתח קוד בפירוט</button>
+
+                <div class="example-codes">
+                    <div class="example-title">דוגמאות לניסוי:</div>
+                    <button class="example-btn" onclick="loadExample('simple')">קוד פשוט</button>
+                    <button class="example-btn" onclick="loadExample('javascript')">JavaScript</button>
+                    <button class="example-btn" onclick="loadExample('python')">Python</button>
+                    <button class="example-btn" onclick="loadExample('java')">Java</button>
+                </div>
+            </div>
+
+            <div class="output-section">
+                <div class="section-title">
+                    <div class="icon">📊</div>
+                    הסבר מפורט של הקוד
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div>מנתח את הקוד בפירוט...</div>
+                </div>
+
+                <div id="output" class="output">
+                    הכנס קוד ולחץ על "נתח קוד בפירוט" כדי לקבל הסבר מפורט וידידותי.
+                    
+                    המפענח החדש יספק לך:
+                    🔍 הסבר על כל שורה בקוד
+                    🎯 מטרת הקוד בשפה פשוטה
+                    🔧 הסבר מפורט על כל פונקציה
+                    📊 רשימת משתנים ומה הם מחזיקים
+                    ▶️ סדר הפעולות - איך הקוד רץ
+                    💡 טיפים למתחילים
+                    🔧 הצעות לשיפור
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const codeInput = document.getElementById('codeInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const output = document.getElementById('output');
+        const loading = document.getElementById('loading');
+        const languageSelect = document.getElementById('languageSelect');
+
+        const examples = {
+            simple: `let name = "יוסי";
+let age = 25;
+
+function sayHello() {
+    console.log("שלום " + name);
+}
+
+if (age >= 18) {
+    console.log("אתה בגיר");
+}
+
+sayHello();`,
+
+            javascript: `function calculateFactorial(n) {
+    if (n <= 1) {
+        return 1;
+    }
+    return n * calculateFactorial(n - 1);
+}
+
+const numbers = [1, 2, 3, 4, 5];
+const doubled = numbers.map(x => x * 2);
+console.log(doubled);`,
+
+            python: `def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        for j in range(0, n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+    return arr
+
+numbers = [64, 34, 25, 12, 22, 11, 90]
+sorted_numbers = bubble_sort(numbers)
+print(sorted_numbers)`,
+
+            java: `public class Calculator {
+    public static int add(int a, int b) {
+        return a + b;
+    }
+    
+    public static void main(String[] args) {
+        System.out.println("Addition: " + add(5, 3));
+    }
+}`
+        };
+
+        function loadExample(language) {
+            codeInput.value = examples[language];
+            if (language !== 'simple') {
+                languageSelect.value = language;
+            }
+        }
+
+        function detectLanguage(code) {
+            if (code.includes('def ') && code.includes(':')) return 'Python';
+            if (code.includes('function ') || code.includes('const ') || code.includes('let ')) return 'JavaScript';
+            if (code.includes('public class ') && code.includes('static void main')) return 'Java';
+            if (code.includes('using System') || code.includes('public class ')) return 'C#';
+            if (code.includes('#include') || code.includes('int main()')) return 'C++';
+            return 'JavaScript/Python';
+        }
+
+        function analyzeFunctions(code) {
+            const functions = [];
+            
+            const jsMatches = code.match(/function\s+(\w+)\s*\([^)]*\)/g);
+            if (jsMatches) {
+                jsMatches.forEach(match => {
+                    const name = match.match(/function\s+(\w+)/)[1];
+                    functions.push({ name: name, type: 'Function' });
+                });
+            }
+
+            const pyMatches = code.match(/def\s+(\w+)\s*\([^)]*\):/g);
+            if (pyMatches) {
+                pyMatches.forEach(match => {
+                    const name = match.match(/def\s+(\w+)/)[1];
+                    functions.push({ name: name, type: 'Function' });
+                });
+            }
+
+            return functions;
+        }
+
+        function explainCodeLine(line) {
+            if (line.includes('function ') || line.includes('def ')) {
+                return '🔧 <strong>יצירת פונקציה:</strong> זה כמו ליצור "מתכון" - רשימת הוראות שאפשר להשתמש בהן שוב ושוב';
+            }
+            
+            if (line.includes('let ') || line.includes('const ') || line.includes('var ')) {
+                return '📦 <strong>יצירת משתנה:</strong> זה כמו קופסה שאפשר לשים בה מידע (מספר, טקסט, וכו\')';
+            }
+            
+            if (line.includes('if ')) {
+                return '🤔 <strong>תנאי:</strong> זה אומר "אם משהו נכון - תעשה את זה, אחרת תעשה משהו אחר"';
+            }
+            
+            if (line.includes('for ') || line.includes('while ')) {
+                return '🔄 <strong>לולאה:</strong> זה חוזר על אותה פעולה כמה פעמים (כמו לספור מ-1 עד 10)';
+            }
+            
+            if (line.includes('return ')) {
+                return '↩️ <strong>החזרת תוצאה:</strong> זה כמו לתת תשובה לשאלה - הפונקציה "מחזירה" תוצאה';
+            }
+            
+            if (line.includes('console.log') || line.includes('print(') || line.includes('System.out.println')) {
+                return '📺 <strong>הדפסה:</strong> זה מציג טקסט או מספרים על המסך (כמו הודעה למשתמש)';
+            }
+            
+            if (line.includes('class ')) {
+                return '🏗️ <strong>יצירת מחלקה:</strong> זה כמו תבנית ליצירת אובייקטים (כמו תבנית לכרטיס זהות)';
+            }
+            
+            if (line.includes('(') && line.includes(')') && !line.includes('if') && !line.includes('for')) {
+                return '📞 <strong>קריאה לפונקציה:</strong> זה משתמש ב"מתכון" שכבר נוצר (מפעיל פונקציה)';
+            }
+            
+            return '💻 זה שורת קוד שמבצעת פעולה מסוימת';
+        }
+
+        function analyzeCode(code) {
+            const language = languageSelect.value === 'auto' ? detectLanguage(code) : languageSelect.options[languageSelect.selectedIndex].text;
+            const functions = analyzeFunctions(code);
+            
+            let analysis = `<div class="analysis-section">
+                <div class="analysis-title">🔍 מידע כללי על הקוד</div>
+                <strong>שפת תכנות:</strong> ${language}<br>
+                <strong>מספר שורות:</strong> ${code.split('\n').length}<br>
+                <strong>מספר פונקציות:</strong> ${functions.length}
+            </div>`;
+
+            // Purpose analysis
+            let purpose = '';
+            if (code.includes('factorial')) {
+                purpose = '🧮 <strong>חישוב עצרת:</strong><br>הקוד מחשב עצרת של מספר. עצרת זה לכפול מספר בכל המספרים הקטנים ממנו.<br>לדוגמה: 5! = 5×4×3×2×1 = 120';
+            } else if (code.includes('sayHello') || code.includes('Hello')) {
+                purpose = '👋 <strong>תוכנית פשוטה:</strong><br>הקוד יוצר פונקציה שמציגה הודעת שלום ובודק אם האדם בגיר.<br>זה דוגמה טובה ללמידת יסודות התכנות.';
+            } else if (code.includes('sort') || code.includes('bubble')) {
+                purpose = '🔤 <strong>מיון רשימה:</strong><br>הקוד לוקח רשימה מבולגנת ומסדר אותה (מהקטן לגדול).<br>זה כמו לסדר ספרים לפי ABC - הרבה יותר קל למצוא דברים.';
+            } else if (code.includes('Calculator') || code.includes('add')) {
+                purpose = '🧮 <strong>מחשבון:</strong><br>הקוד יוצר מחשבון שיכול לבצע פעולות חשבון.<br>זה חוסך זמן ומונע טעויות בחישובים.';
+            } else {
+                purpose = '💻 <strong>תוכנית מחשב:</strong><br>הקוד מבצע רצף של פעולות לוגיות.<br>זה כמו מתכון בישול - רשימה של הוראות שהמחשב מבצע.';
+            }
+
+            analysis += `<div class="analysis-section">
+                <div class="analysis-title">🎯 מה הקוד עושה?</div>
+                ${purpose}
+            </div>`;
+
+            // Line by line analysis
+            const lines = code.split('\n').filter(line => line.trim() !== '');
+            if (lines.length > 0) {
+                analysis += `<div class="analysis-section">
+                    <div class="analysis-title">📝 הסבר שורה אחר שורה</div>`;
+                
+                lines.slice(0, 8).forEach((line, index) => {
+                    const trimmedLine = line.trim();
+                    if (trimmedLine && !trimmedLine.startsWith('//') && !trimmedLine.startsWith('#')) {
+                        const explanation = explainCodeLine(trimmedLine);
+                        analysis += `<div class="code-line-item">
+                            <div class="code-line">${trimmedLine}</div>
+                            <div class="line-explanation">${explanation}</div>
+                        </div>`;
+                    }
+                });
+                
+                if (lines.length > 8) {
+                    analysis += `<div style="text-align: center; margin-top: 10px; color: #666;">
+                        ... ועוד ${lines.length - 8} שורות
+                    </div>`;
+                }
+                
+                analysis += `</div>`;
+            }
+
+            // Functions analysis
+            if (functions.length > 0) {
+                analysis += `<div class="analysis-section">
+                    <div class="analysis-title">🔧 פונקציות - הסבר מפורט</div>`;
+                
+                functions.forEach(func => {
+                    let description = `<strong>🔧 ${func.name}</strong><br>`;
+                    
+                    if (func.name.toLowerCase().includes('hello')) {
+                        description += '👋 <strong>מה זה עושה:</strong> מציג הודעת שלום<br>';
+                        description += '💭 <strong>למה זה טוב:</strong> דרך נחמדה לתקשר עם המשתמש<br>';
+                    } else if (func.name.toLowerCase().includes('add')) {
+                        description += '🧮 <strong>מה זה עושה:</strong> מחבר שני מספרים יחד<br>';
+                        description += '💭 <strong>למה זה טוב:</strong> כמו מחשבון - נותן לנו לחבר מספרים בקלות<br>';
+                    } else if (func.name.toLowerCase().includes('factorial')) {
+                        description += '🧮 <strong>מה זה עושה:</strong> מחשב עצרת (5! = 5×4×3×2×1)<br>';
+                        description += '💭 <strong>למה זה טוב:</strong> שימושי בחישובים מתמטיים מתקדמים<br>';
+                    } else if (func.name.toLowerCase().includes('sort')) {
+                        description += '🔤 <strong>מה זה עושה:</strong> מסדר רשימה לפי סדר<br>';
+                        description += '💭 <strong>למה זה טוב:</strong> כמו לסדר ספרים לפי ABC - מקל למצוא דברים<br>';
+                    } else {
+                        description += '⚙️ <strong>מה זה עושה:</strong> מבצע פעולה ספציפית שהוגדרה בקוד<br>';
+                    }
+                    
+                    analysis += `<div class="function-item">
+                        <div class="function-name">${func.name}</div>
+                        <div class="function-description">${description}</div>
+                    </div>`;
+                });
+                
+                analysis += `</div>`;
+            }
+
+            // Variables analysis
+            const variables = [];
+            const jsVars = code.match(/\b(let|const|var)\s+(\w+)/g);
+            if (jsVars) {
+                jsVars.forEach(match => {
+                    const varName = match.split(' ')[1];
+                    variables.push(varName);
+                });
+            }
+
+            if (variables.length > 0) {
+                analysis += `<div class="analysis-section">
+                    <div class="analysis-title">📊 משתנים - מה הם מחזיקים</div>`;
+                
+                variables.forEach(varName => {
+                    let explanation = '';
+                    if (varName.toLowerCase().includes('name')) {
+                        explanation = 'מחזיק שם של אדם';
+                    } else if (varName.toLowerCase().includes('age')) {
+                        explanation = 'מחזיק גיל';
+                    } else if (varName.toLowerCase().includes('number')) {
+                        explanation = 'מחזיק מספרים';
+                    } else {
+                        explanation = 'מחזיק מידע כלשהו';
+                    }
+                    
+                    analysis += `<span class="variable-item">${varName} - ${explanation}</span>`;
+                });
+                
+                analysis += `</div>`;
+            }
+
+            // Execution flow
+            analysis += `<div class="analysis-section">
+                <div class="analysis-title">▶️ איך הקוד רץ?</div>
+                <div class="execution-step">
+                    <span class="step-number">1.</span> המחשב קורא את הקוד מלמעלה למטה
+                </div>
+                <div class="execution-step">
+                    <span class="step-number">2.</span> הוא יוצר את המשתנים והפונקציות
+                </div>
+                <div class="execution-step">
+                    <span class="step-number">3.</span> מבצע את הפקודות לפי הסדר
+                </div>
+                <div class="execution-step">
+                    <span class="step-number">4.</span> מציג תוצאות או מחזיר ערכים
+                </div>
+            </div>`;
+
+            // Tips for beginners
+            analysis += `<div class="analysis-section">
+                <div class="analysis-title">💡 טיפים למתחילים</div>
+                <strong>🎯 מה זה משתנה?</strong><br>
+                זה כמו קופסה שאפשר לשים בה מידע. למשל: let name = "יוסי" - זה שם "יוסי" בקופסה בשם name<br><br>
+                
+                <strong>🔧 מה זה פונקציה?</strong><br>
+                זה כמו מתכון בישול - רשימת הוראות שאפשר להשתמש בהן שוב ושוב<br><br>
+                
+                <strong>🤔 מה זה תנאי (if)?</strong><br>
+                זה אומר למחשב "אם משהו נכון - תעשה את זה, אחרת תעשה משהו אחר"
+            </div>`;
+
+            // Suggestions
+            analysis += `<div class="analysis-section">
+                <div class="analysis-title">🔧 הצעות לשיפור</div>
+                • הוספת הערות לקוד (כמו הערות לעצמך מה כל חלק עושה)<br>
+                • בדיקה שהמשתמש לא מכניס ערכים לא תקינים<br>
+                • שימוש בשמות משתנים שמסבירים מה הם מחזיקים<br>
+                • הוספת טיפול בטעויות (מה לעשות אם משהו לא עובד)
+            </div>`;
+
+            return analysis;
+        }
+
+        analyzeBtn.addEventListener('click', () => {
+            const code = codeInput.value.trim();
+            
+            if (!code) {
+                alert('אנא הכנס קוד לניתוח');
+                return;
+            }
+
+            loading.style.display = 'block';
+            output.style.display = 'none';
+            analyzeBtn.disabled = true;
+
+            setTimeout(() => {
+                const analysis = analyzeCode(code);
+                output.innerHTML = analysis;
+                
+                loading.style.display = 'none';
+                output.style.display = 'block';
+                analyzeBtn.disabled = false;
+            }, 1500);
+        });
+
+        codeInput.addEventListener('input', () => {
+            analyzeBtn.disabled = codeInput.value.trim() === '';
+        });
+    </script>
+</body>
+</html>

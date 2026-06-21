@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מפענח קוד לילדים</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            direction: rtl;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 4px solid #ff6b9d;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #dee2e6;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .control-label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #495057;
+        }
+        select {
+            padding: 10px;
+            border: 2px solid #ff6b9d;
+            border-radius: 8px;
+            font-size: 1rem;
+            min-width: 150px;
+        }
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 600px;
+        }
+        .input-side {
+            padding: 30px;
+            background: #f0f8ff;
+        }
+        .output-side {
+            padding: 30px;
+            background: #fff5f5;
+            overflow-y: auto;
+            max-height: 600px;
+        }
+        .file-upload {
+            margin-bottom: 20px;
+            padding: 20px;
+            border: 2px dashed #4facfe;
+            border-radius: 10px;
+            text-align: center;
+            background: white;
+        }
+        .file-input { display: none; }
+        .file-label {
+            padding: 10px 20px;
+            background: #4facfe;
+            color: white;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .code-input {
+            width: 100%;
+            height: 250px;
+            padding: 15px;
+            border: 2px solid #4facfe;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 14px;
+            direction: ltr;
+            text-align: left;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .analyze-btn { background: linear-gradient(45deg, #4facfe, #00f2fe); color: white; }
+        .voice-btn { background: linear-gradient(45deg, #ff6b9d, #ff8fab); color: white; }
+        .clear-btn { background: linear-gradient(45deg, #ffa726, #ffcc02); color: white; }
+        .save-btn { background: linear-gradient(45deg, #66bb6a, #81c784); color: white; }
+        .auto-btn { background: linear-gradient(45deg, #9c27b0, #e91e63); color: white; }
+        .help-btn { background: linear-gradient(45deg, #607d8b, #37474f); color: white; }
+        .examples {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #4facfe;
+        }
+        .example-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
+            margin-top: 15px;
+        }
+        .example-btn {
+            padding: 8px 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .analysis-block {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border-right: 4px solid #ff6b9d;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .block-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .code-line {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            margin: 8px 0;
+            direction: ltr;
+            text-align: left;
+            position: relative;
+        }
+        .line-number {
+            position: absolute;
+            left: -25px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #ff6b9d;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+        }
+        .explanation {
+            background: #f0f8ff;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 8px 0;
+            color: #333;
+            line-height: 1.6;
+        }
+        .phonetic {
+            background: #fff3e0;
+            padding: 8px;
+            border-radius: 6px;
+            border: 2px solid #ff9800;
+            margin: 5px 0;
+            font-weight: bold;
+            color: #e65100;
+            text-align: center;
+        }
+        .hebrew-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #2d3748;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff6b9d;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @media (max-width: 768px) {
+            .main { grid-template-columns: 1fr; }
+            .controls { flex-direction: column; }
+            .buttons { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 מְפַעְנֵחַ קוֹד לַיְלָדִים</h1>
+            <p>מְנַתֵּחַ כָּל סוּג קוֹד עִם הֶסְבֵּר מְפֹרָט בְּעִבְרִית!</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <div class="control-label">🔍 סוג הקוד</div>
+                <select id="languageSelect">
+                    <option value="auto">🔍 זיהוי אוטומטי</option>
+                    <option value="javascript">🟨 JavaScript (יָוָה-סְקְרִיפְט)</option>
+                    <option value="python">🐍 Python (פַּיְתוֹן)</option>
+                    <option value="java">☕ Java (יָוָה)</option>
+                    <option value="csharp">🔷 C# (סִי-שַׁארְפ)</option>
+                    <option value="cpp">⚡ C++ (סִי-פְּלַס-פְּלַס)</option>
+                    <option value="html">🌐 HTML (אֵיְטְשׁ-אֵם-אֵל)</option>
+                    <option value="css">🎨 CSS (סִי-אֵס-אֵס)</option>
+                    <option value="php">🔵 PHP (פִי-אֵיְצ'-פִּי)</option>
+                    <option value="swift">🍎 Swift (סְוִיפְט)</option>
+                    <option value="kotlin">🤖 Kotlin (קוֹטְלִין)</option>
+                    <option value="go">🐹 Go (גוֹ)</option>
+                    <option value="rust">🦀 Rust (רַאסְט)</option>
+                    <option value="ruby">💎 Ruby (רוּבִי)</option>
+                    <option value="sql">🗄️ SQL (אֶס-קִיו-אֵל)</option>
+                    <option value="json">📋 JSON (יֵיסוֹן)</option>
+                    <option value="xml">📄 XML (אֶקְס-אֵם-אֵל)</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <div class="control-label">🔊 מהירות קריאה</div>
+                <select id="voiceSpeed">
+                    <option value="0.6">🐌 איטי מאוד</option>
+                    <option value="0.8" selected>🚶 איטי</option>
+                    <option value="1.0">🏃 רגיל</option>
+                    <option value="1.2">⚡ מהיר</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <div class="control-label">📊 רמת פירוט</div>
+                <select id="detailLevel">
+                    <option value="basic">🌟 בסיסי</option>
+                    <option value="detailed" selected>📖 מפורט</option>
+                    <option value="expert">🎓 מתקדם</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="main">
+            <div class="input-side">
+                <h3>📁 הכנסת קוד או קובץ</h3>
+                
+                <div class="file-upload">
+                    <input type="file" id="fileInput" class="file-input" 
+                           accept=".js,.py,.java,.html,.css,.cpp,.c,.php,.rb,.go,.rs,.swift,.kt,.sql,.json,.xml,.txt">
+                    <label for="fileInput" class="file-label">📁 בחרו קובץ</label>
+                    <div id="fileName"></div>
+                </div>
+
+                <textarea id="codeInput" class="code-input" 
+                          placeholder="או הדביקו כאן את הקוד שלכם..."></textarea>
+
+                <div class="buttons">
+                    <button id="analyzeBtn" class="btn analyze-btn">🔍 נתח</button>
+                    <button id="voiceBtn" class="btn voice-btn" disabled>🔊 הקרא</button>
+                    <button id="autoBtn" class="btn auto-btn">✨ השלם</button>
+                    <button id="saveBtn" class="btn save-btn" disabled>💾 שמור</button>
+                    <button id="helpBtn" class="btn help-btn">❓ עזרה</button>
+                    <button id="clearBtn" class="btn clear-btn">🗑️ נקה</button>
+                </div>
+
+                <div class="examples">
+                    <strong>🎯 דוגמאות קוד:</strong>
+                    <div class="example-grid">
+                        <button class="example-btn" onclick="loadExample('hello')">👋 ברכה</button>
+                        <button class="example-btn" onclick="loadExample('math')">🧮 חשבון</button>
+                        <button class="example-btn" onclick="loadExample('loop')">🔄 לולאה</button>
+                        <button class="example-btn" onclick="loadExample('game')">🎮 משחק</button>
+                        <button class="example-btn" onclick="loadExample('web')">🌐 אתר</button>
+                        <button class="example-btn" onclick="loadExample('json')">📋 נתונים</button>
+                        <button class="example-btn" onclick="loadExample('class')">🏗️ מחלקה</button>
+                        <button class="example-btn" onclick="loadExample('api')">🔗 API</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="output-side">
+                <h3>🎨 הסבר מפורט</h3>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div>מנתח את הקוד...</div>
+                </div>
+
+                <div id="output">
+                    <div class="hebrew-text">
+                        <strong>🎯 שלום ילדים יקרים!</strong><br><br>
+                        אני מפענח הקוד החכם שלכם! 🤖<br><br>
+                        <strong>מה אני יכול לעשות:</strong><br>
+                        🔍 לנתח קוד בכל שפה<br>
+                        🗣️ להסביר בעברית מנוקדת<br>
+                        🔊 לקרוא בקול רם<br>
+                        📁 לפתוח קבצים<br>
+                        💡 לתת טיפים וייעוץ<br>
+                        🎮 לעבוד עם משחקים ואתרים<br><br>
+                        <strong>🌟 בואו נתחיל ללמוד יחד!</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // משתנים עיקריים
+        let currentAnalysis = '';
+        let isAnalyzing = false;
+
+        // אלמנטים
+        const $ = id => document.getElementById(id);
+        const elements = {
+            codeInput: $('codeInput'),
+            fileInput: $('fileInput'),
+            fileName: $('fileName'),
+            analyzeBtn: $('analyzeBtn'),
+            voiceBtn: $('voiceBtn'),
+            autoBtn: $('autoBtn'),
+            saveBtn: $('saveBtn'),
+            helpBtn: $('helpBtn'),
+            clearBtn: $('clearBtn'),
+            output: $('output'),
+            loading: $('loading'),
+            languageSelect: $('languageSelect'),
+            voiceSpeed: $('voiceSpeed'),
+            detailLevel: $('detailLevel')
+        };
+
+        // דוגמאות קוד
+        const examples = {
+            hello: `let name = "דני";\nconsole.log("שלום " + name + "!");\nif (name === "דני") {\n  console.log("נחמד להכיר!");\n}`,
+            math: `let a = 10;\nlet b = 5;\nlet sum = a + b;\nlet multiply = a * b;\nconsole.log("סכום: " + sum);\nconsole.log("כפל: " + multiply);`,
+            loop: `for (let i = 1; i <= 5; i++) {\n  console.log("מספר: " + i);\n}\n\nlet colors = ["אדום", "כחול", "ירוק"];\ncolors.forEach(color => {\n  console.log("צבע: " + color);\n});`,
+            game: `let score = 0;\nlet level = 1;\n\nfunction addPoints(points) {\n  score += points;\n  console.log("נקודות: " + score);\n  if (score >= 100) {\n    level++;\n    console.log("עלית לרמה " + level + "!");\n  }\n}\n\naddPoints(25);\naddPoints(30);`,
+            web: `<!DOCTYPE html>\n<html>\n<head>\n  <title>האתר שלי</title>\n  <style>\n    body { background: lightblue; }\n    h1 { color: red; text-align: center; }\n  </style>\n</head>\n<body>\n  <h1>ברוכים הבאים!</h1>\n  <p>זה האתר הראשון שלי</p>\n  <button onclick="alert('שלום!')">לחץ כאן</button>\n</body>\n</html>`,
+            json: `{\n  "student": {\n    "name": "מיכל",\n    "age": 9,\n    "grade": 3,\n    "subjects": ["מתמטיקה", "עברית", "אנגלית"],\n    "hobbies": ["ציור", "קריאה", "שחייה"],\n    "isActive": true\n  },\n  "school": "בית ספר השלום",\n  "year": 2024\n}`,
+            class: `class Animal {\n  constructor(name, type) {\n    this.name = name;\n    this.type = type;\n  }\n  \n  speak() {\n    console.log(this.name + " עושה קול!");\n  }\n  \n  eat() {\n    console.log(this.name + " אוכל...");\n  }\n}\n\nlet dog = new Animal("רקס", "כלב");\ndog.speak();\ndog.eat();`,
+            api: `// חיבור לאינטרנט לקבלת מידע\nfetch('https://api.example.com/weather')\n  .then(response => response.json())\n  .then(data => {\n    console.log("מזג האויר: " + data.temperature + "°");\n    console.log("תיאור: " + data.description);\n  })\n  .catch(error => {\n    console.log("שגיאה: " + error);\n  });`
+        };
+
+        // טעינת דוגמה
+        function loadExample(type) {
+            elements.codeInput.value = examples[type];
+            showMessage('דוגמה נטענה בהצלחה! 🎉', 'success');
+        }
+
+        // הצגת הודעה
+        function showMessage(text, type) {
+            const div = document.createElement('div');
+            div.style.cssText = `
+                padding: 10px 15px;
+                margin: 10px 0;
+                border-radius: 8px;
+                text-align: center;
+                font-weight: bold;
+                ${type === 'success' ? 'background: #d4edda; color: #155724; border: 2px solid #c3e6cb;' : 'background: #f8d7da; color: #721c24; border: 2px solid #f5c6cb;'}
+            `;
+            div.textContent = text;
+            elements.output.insertBefore(div, elements.output.firstChild);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        // זיהוי שפת תכנות
+        function detectLanguage(code) {
+            if (code.includes('console.log') || code.includes('let ') || code.includes('const ')) return 'JavaScript';
+            if (code.includes('def ') && code.includes(':')) return 'Python';
+            if (code.includes('public class ') && code.includes('static void main')) return 'Java';
+            if (code.includes('using System')) return 'C#';
+            if (code.includes('#include')) return 'C++';
+            if (code.includes('<?php')) return 'PHP';
+            if (code.includes('<html') || code.includes('<!DOCTYPE')) return 'HTML';
+            if (code.includes('{') && code.includes('}') && code.includes(':') && !code.includes('function')) return 'CSS';
+            if (code.startsWith('{') && code.includes('"')) return 'JSON';
+            if (code.includes('<') && code.includes('>') && !code.includes('html')) return 'XML';
+            return 'קוד כללי';
+        }
+
+        // הסבר שורת קוד
+        function explainLine(line) {
+            const l = line.trim();
+            
+            if (l.includes('let ') || l.includes('const ') || l.includes('var ')) {
+                return {
+                    type: '🎒 יצירת משתנה (קופסה למידע)',
+                    phonetic: 'let/const/var = לֶט/קוֹנְסְט/וָאר',
+                    explanation: 'זה אומר למחשב: "תכין לי קופסה חדשה להחזיק מידע". המשתנה הוא כמו תווית על קופסה.'
+                };
+            }
+            
+            if (l.includes('console.log') || l.includes('print(')) {
+                return {
+                    type: '📢 הדפסה למסך',
+                    phonetic: 'console.log = קוֹנְסוֹל-לוֹג',
+                    explanation: 'זה כמו להרים יד בכיתה ולהגיד משהו בקול רם. המחשב יראה את זה על המסך.'
+                };
+            }
+            
+            if (l.includes('function ') || l.includes('def ')) {
+                return {
+                    type: '🎪 יצירת פונקציה (מתכון)',
+                    phonetic: 'function/def = פַנְקְצִיָה/דֶף',
+                    explanation: 'פונקציה זה כמו מתכון לעוגה - רשימה של הוראות שאפשר להשתמש בהן שוב ושוב.'
+                };
+            }
+            
+            if (l.includes('if ')) {
+                return {
+                    type: '🤔 תנאי (החלטה)',
+                    phonetic: 'if = אִיף',
+                    explanation: 'זה עוזר למחשב להחליט מה לעשות. כמו לומר: "אם יורד גשם, קח מטריה".'
+                };
+            }
+            
+            if (l.includes('for ') || l.includes('while ') || l.includes('forEach')) {
+                return {
+                    type: '🔄 לולאה (חזרה)',
+                    phonetic: 'for/while = פוֹר/וַיְל',
+                    explanation: 'זה אומר למחשב לעשות את אותו דבר הרבה פעמים. כמו לספור מ-1 עד 10.'
+                };
+            }
+            
+            if (l.includes('class ')) {
+                return {
+                    type: '🏗️ מחלקה (תבנית)',
+                    phonetic: 'class = קְלָאס',
+                    explanation: 'מחלקה זה כמו תבנית לבניית דברים. כמו תבנית לעוגיות - אפשר לעשות הרבה עוגיות מאותה תבנית.'
+                };
+            }
+            
+            if (l.includes('<h1>') || l.includes('<p>') || l.includes('<div>')) {
+                return {
+                    type: '🌐 תג HTML (אלמנט באתר)',
+                    phonetic: 'HTML tag = תָּג אֵיְטְשׁ-אֵם-אֵל',
+                    explanation: 'זה אומר לדפדפן איך להציג טקסט באתר. כמו הוראות עיצוב.'
+                };
+            }
+            
+            if (l.includes('{') && l.includes('}') && l.includes(':')) {
+                return {
+                    type: '🗂️ אובייקט (מכיל מידע)',
+                    phonetic: 'object = אוֹבְיֶקְט',
+                    explanation: 'זה כמו תיק מאורגן עם תוויות. כל דבר יש לו שם וערך.'
+                };
+            }
+            
+            return {
+                type: '💻 פקודה למחשב',
+                phonetic: '',
+                explanation: 'זה אומר למחשב לעשות משהו מסוים.'
+            };
+        }
+
+        // ניתוח קוד מלא
+        function analyzeCode() {
+            if (isAnalyzing) return;
+            
+            const code = elements.codeInput.value.trim();
+            if (!code) {
+                showMessage('אנא הכניסו קוד לניתוח', 'error');
+                return;
+            }
+
+            isAnalyzing = true;
+            elements.loading.style.display = 'block';
+            elements.output.style.display = 'none';
+            elements.analyzeBtn.disabled = true;
+
+            setTimeout(() => {
+                try {
+                    const language = elements.languageSelect.value === 'auto' ? detectLanguage(code) : elements.languageSelect.selectedOptions[0].text;
+                    const lines = code.split('\n').filter(line => line.trim());
+                    
+                    let analysis = `<div class="analysis-block">
+                        <div class="block-title">🔍 מידע כללי על הקוד</div>
+                        <div class="hebrew-text">
+                            <strong>שפת תכנות:</strong> ${language}<br>
+                            <strong>מספר שורות:</strong> ${lines.length}<br>
+                            <strong>רמת קושי:</strong> ${lines.length > 20 ? 'מתקדם 🎓' : lines.length > 10 ? 'בינוני 📚' : 'מתחילים 🌟'}
+                        </div>
+                    </div>`;
+
+                    // מטרת הקוד
+                    let purpose = '';
+                    if (code.includes('console.log') && (code.includes('שלום') || code.includes('hello'))) {
+                        purpose = '👋 <strong>תוכנית ברכה:</strong> הקוד אומר שלום! זה דרך נהדרת להתחיל ללמוד תכנות.';
+                    } else if (code.includes('+') || code.includes('sum') || code.includes('multiply')) {
+                        purpose = '🧮 <strong>תוכנית חישובים:</strong> הקוד עושה חשבון מתמטי. הוא מחבר, מכפיל או עושה פעולות אחרות.';
+                    } else if (code.includes('for ') || code.includes('forEach')) {
+                        purpose = '🔄 <strong>תוכנית לולאות:</strong> הקוד חוזר על פעולות. זה חוסך זמן ועושה דברים הרבה פעמים.';
+                    } else if (code.includes('<html') || code.includes('<h1>')) {
+                        purpose = '🌐 <strong>דף אינטרנט:</strong> הקוד יוצר אתר אינטרנט עם טקסט, צבעים וכפתורים.';
+                    } else if (code.includes('class ')) {
+                        purpose = '🏗️ <strong>תכנות מונחה עצמים:</strong> הקוד יוצר תבניות לבניית דברים. כמו מפעל לייצור צעצועים.';
+                    } else if (code.includes('fetch') || code.includes('api')) {
+                        purpose = '🔗 <strong>חיבור לאינטרנט:</strong> הקוד מתחבר לאינטרנט כדי לקבל או לשלוח מידע.';
+                    } else {
+                        purpose = '💻 <strong>תוכנית כללית:</strong> הקוד מלמד את המחשב לעשות דברים שונים בצורה חכמה.';
+                    }
+
+                    analysis += `<div class="analysis-block">
+                        <div class="block-title">🎯 מה הקוד עושה?</div>
+                        <div class="hebrew-text">${purpose}</div>
+                    </div>`;
+
+                    // ניתוח שורות
+                    analysis += `<div class="analysis-block">
+                        <div class="block-title">📝 הסבר שורה אחר שורה</div>`;
+                    
+                    const maxLines = elements.detailLevel.value === 'basic' ? 5 : elements.detailLevel.value === 'detailed' ? 10 : 15;
+                    lines.slice(0, maxLines).forEach((line, index) => {
+                        if (line.trim() && !line.trim().startsWith('//') && !line.trim().startsWith('#')) {
+                            const explanation = explainLine(line);
+                            analysis += `
+                                <div class="code-line">
+                                    <span class="line-number">${index + 1}</span>
+                                    ${line}
+                                </div>
+                                <div class="explanation">
+                                    <strong>${explanation.type}</strong><br>
+                                    ${explanation.phonetic ? `<div class="phonetic">${explanation.phonetic}</div>` : ''}
+                                    ${explanation.explanation}
+                                </div>
+                            `;
+                        }
+                    });
+                    
+                    if (lines.length > maxLines) {
+                        analysis += `<div class="hebrew-text" style="text-align: center; margin-top: 15px; color: #666;">
+                            ... ועוד ${lines.length - maxLines} שורות (בחרו "מתקדם" לראות הכול)
+                        </div>`;
+                    }
+                    
+                    analysis += `</div>`;
+
+                    // זיהוי מילות מפתח
+                    const keywords = [];
+                    if (code.includes('let ') || code.includes('const ')) keywords.push('משתנים');
+                    if (code.includes('function ') || code.includes('def ')) keywords.push('פונקציות');
+                    if (code.includes('if ')) keywords.push('תנאים');
+                    if (code.includes('for ') || code.includes('while ')) keywords.push('לולאות');
+                    if (code.includes('class ')) keywords.push('מחלקות');
+                    if (code.includes('[') && code.includes(']')) keywords.push('מערכים');
+                    if (code.includes('{') && code.includes('}')) keywords.push('אובייקטים');
+
+                    if (keywords.length > 0) {
+                        analysis += `<div class="analysis-block">
+                            <div class="block-title">🔑 נושאים בקוד</div>
+                            <div class="hebrew-text">
+                                הקוד שלכם עוסק ב: <strong>${keywords.join(', ')}</strong><br>
+                                זה מראה שאתם לומדים נושאים חשובים בתכנות! 🌟
+                            </div>
+                        </div>`;
+                    }
+
+                    // טיפים והמלצות
+                    let tips = [];
+                    if (code.includes('console.log')) {
+                        tips.push('💡 <strong>טיפ:</strong> console.log עוזר לכם לראות מה קורה בקוד - כמו להדליק פנס בחושך!');
+                    }
+                    if (code.includes('let ') && !code.includes('const ')) {
+                        tips.push('🔧 <strong>טיפ טכני:</strong> אפשר להשתמש ב-const במקום let למשתנים שלא משתנים.');
+                    }
+                    if (code.includes('if ') && !code.includes('else')) {
+                        tips.push('🤔 <strong>רעיון:</strong> אפשר להוסיף else לטפל במקרים אחרים!');
+                    }
+                    if (lines.length > 20) {
+                        tips.push('📚 <strong>עצה:</strong> קוד ארוך - כדאי לחלק לפונקציות קטנות יותר.');
+                    }
+
+                    if (tips.length > 0) {
+                        analysis += `<div class="analysis-block">
+                            <div class="block-title">💡 טיפים והמלצות</div>
+                            <div class="hebrew-text">
+                                ${tips.join('<br><br>')}
+                            </div>
+                        </div>`;
+                    }
+
+                    // מילון מונחים
+                    analysis += `<div class="analysis-block">
+                        <div class="block-title">📖 מילון מונחי תכנות לילדים</div>
+                        <div class="hebrew-text">
+                            🎒 <strong>משתנה</strong> = קופסה שמחזיקה מידע<br>
+                            🔧 <strong>פונקציה</strong> = מתכון לפעולות<br>
+                            🤔 <strong>תנאי</strong> = החלטה חכמה של המחשב<br>
+                            🔄 <strong>לולאה</strong> = חזרה על פעולה<br>
+                            📋 <strong>מערך</strong> = רשימה מסודרת<br>
+                            🗂️ <strong>אובייקט</strong> = תיק מאורגן עם תוויות<br><br>
+                            <strong>🌟 אתם עושים נהדר! תמשיכו ללמוד ולהתנסות!</strong>
+                        </div>
+                    </div>`;
+
+                    currentAnalysis = analysis;
+                    elements.output.innerHTML = analysis;
+                    elements.loading.style.display = 'none';
+                    elements.output.style.display = 'block';
+                    elements.voiceBtn.disabled = false;
+                    elements.saveBtn.disabled = false;
+                    
+                    showMessage('הניתוח הושלם בהצלחה! 🎉', 'success');
+                } catch (error) {
+                    showMessage('שגיאה בניתוח הקוד: ' + error.message, 'error');
+                    elements.loading.style.display = 'none';
+                    elements.output.style.display = 'block';
+                } finally {
+                    isAnalyzing = false;
+                    elements.analyzeBtn.disabled = false;
+                }
+            }, 1500);
+        }
+
+        // קריאה קולית
+        function speakAnalysis() {
+            if (!currentAnalysis) {
+                showMessage('קודם נתחו קוד', 'error');
+                return;
+            }
+
+            if ('speechSynthesis' in window) {
+                speechSynthesis.cancel();
+                
+                const text = currentAnalysis
+                    .replace(/<[^>]*>/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .replace(/🔍|📝|🎯|💡|📖|🌟|🔧|🤔|🔄|📋|🗂️|🎒|👋|🧮|🌐|🏗️|🔗|💻/g, '')
+                    .trim();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'he-IL';
+                utterance.rate = parseFloat(elements.voiceSpeed.value);
+                utterance.pitch = 1.1;
+                utterance.volume = 1;
+                
+                utterance.onstart = () => {
+                    elements.voiceBtn.textContent = '⏸️ עצור';
+                    elements.voiceBtn.style.background = 'linear-gradient(45deg, #ffa726, #ffcc02)';
+                };
+                
+                utterance.onend = () => {
+                    elements.voiceBtn.textContent = '🔊 הקרא';
+                    elements.voiceBtn.style.background = 'linear-gradient(45deg, #ff6b9d, #ff8fab)';
+                };
+                
+                speechSynthesis.speak(utterance);
+            } else {
+                showMessage('הדפדפן לא תומך בקריאה קולית', 'error');
+            }
+        }
+
+        // השלמה אוטומטית
+        function autoComplete() {
+            const code = elements.codeInput.value.trim();
+            if (!code) {
+                showMessage('הכניסו קוד קודם', 'error');
+                return;
+            }
+
+            let suggestions = [];
+            
+            if (code.includes('let ') && !code.includes('console.log')) {
+                suggestions.push('\nconsole.log("הערך של המשתנה: " + ' + code.match(/let\s+(\w+)/)?.[1] + ');');
+            }
+            
+            if (code.includes('function ') && !code.includes('return')) {
+                suggestions.push('\nreturn "תוצאה";');
+            }
+            
+            if (code.includes('if ') && !code.includes('else')) {
+                suggestions.push('\nelse {\n  console.log("במקרה אחר...");\n}');
+            }
+            
+            if (suggestions.length > 0) {
+                elements.codeInput.value += suggestions.join('');
+                showMessage('הקוד הושלם! ✨', 'success');
+            } else {
+                showMessage('הקוד נראה שלם כבר! 👍', 'success');
+            }
+        }
+
+        // שמירת תוצאות
+        function saveResults() {
+            if (!currentAnalysis) {
+                showMessage('אין תוצאות לשמירה', 'error');
+                return;
+            }
+
+            const fullHTML = `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ניתוח קוד - מפענח קוד לילדים</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; direction: rtl; }
+        .analysis-block { margin: 20px 0; padding: 15px; border: 2px solid #ff6b9d; border-radius: 10px; }
+        .block-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 10px; }
+        .code-line { background: #2d3748; color: white; padding: 8px; margin: 8px 0; border-radius: 5px; font-family: monospace; }
+        .explanation { background: #f0f8ff; padding: 10px; margin: 8px 0; border-radius: 5px; }
+        .phonetic { background: #fff3e0; padding: 8px; margin: 5px 0; text-align: center; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>🔍 ניתוח קוד - מפענח קוד לילדים</h1>
+    <p>תאריך: ${new Date().toLocaleDateString('he-IL')}</p>
+    ${currentAnalysis}
+    <hr>
+    <p style="text-align: center; color: #666;">נוצר באמצעות מפענח קוד לילדים</p>
+</body>
+</html>`;
+
+            const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ניתוח_קוד_${new Date().toISOString().split('T')[0]}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showMessage('הקובץ נשמר בהצלחה! 💾', 'success');
+        }
+
+        // עזרה
+        function showHelp() {
+            const helpText = `
+                <div class="analysis-block">
+                    <div class="block-title">❓ איך להשתמש במפענח הקוד</div>
+                    <div class="hebrew-text">
+                        <strong>🎯 שלבים:</strong><br>
+                        1️⃣ בחרו שפת תכנות או השאירו "זיהוי אוטומטי"<br>
+                        2️⃣ הדביקו קוד או העלו קובץ<br>
+                        3️⃣ לחצו "נתח" ותקבלו הסבר מפורט<br>
+                        4️⃣ לחצו "הקרא" לקריאה קולית<br>
+                        5️⃣ לחצו "שמור" לשמירת התוצאות<br><br>
+                        
+                        <strong>🔧 טיפים:</strong><br>
+                        • התחילו מדוגמאות פשוטות<br>
+                        • שנו את מהירות הקריאה לפי הצורך<br>
+                        • השתמשו ב"השלם אוטומטית" לרעיונות<br>
+                        • אל תפחדו להתנסות!<br><br>
+                        
+                        <strong>📁 קבצים נתמכים:</strong><br>
+                        JavaScript (.js), Python (.py), Java (.java), HTML (.html), CSS (.css), ועוד רבים!
+                    </div>
+                </div>
+            `;
+            elements.output.innerHTML = helpText;
+        }
+
+        // ניקוי הכול
+        function clearAll() {
+            elements.codeInput.value = '';
+            elements.fileName.textContent = '';
+            elements.output.innerHTML = `
+                <div class="hebrew-text">
+                    <strong>🎯 שלום ילדים יקרים!</strong><br><br>
+                    אני מפענח הקוד החכם שלכם! 🤖<br><br>
+                    <strong>מה אני יכול לעשות:</strong><br>
+                    🔍 לנתח קוד בכל שפה<br>
+                    🗣️ להסביר בעברית מנוקדת<br>
+                    🔊 לקרוא בקול רם<br>
+                    📁 לפתוח קבצים<br>
+                    💡 לתת טיפים וייעוץ<br>
+                    🎮 לעבוד עם משחקים ואתרים<br><br>
+                    <strong>🌟 בואו נתחיל ללמוד יחד!</strong>
+                </div>
+            `;
+            currentAnalysis = '';
+            elements.voiceBtn.disabled = true;
+            elements.saveBtn.disabled = true;
+            speechSynthesis.cancel();
+            showMessage('הכול נוקה! מוכנים להתחיל מחדש 🆕', 'success');
+        }
+
+        // טיפול בקובץ
+        elements.fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                elements.fileName.textContent = `📁 ${file.name}`;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    elements.codeInput.value = e.target.result;
+                    showMessage('קובץ נטען בהצלחה! 📁', 'success');
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        // חיבור הפונקציות לכפתורים
+        window.analyzeCode = analyzeCode;
+        window.speakAnalysis = speakAnalysis;
+        window.autoComplete = autoComplete;
+        window.saveResults = saveResults;
+        window.showHelp = showHelp;
+        window.clearAll = clearAll;
+        window.loadExample = loadExample;
+
+        // אירועי לחיצה
+        elements.analyzeBtn.addEventListener('click', analyzeCode);
+        elements.voiceBtn.addEventListener('click', () => {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+                elements.voiceBtn.textContent = '🔊 הקרא';
+                elements.voiceBtn.style.background = 'linear-gradient(45deg, #ff6b9d, #ff8fab)';
+            } else {
+                speakAnalysis();
+            }
+        });
+        elements.autoBtn.addEventListener('click', autoComplete);
+        elements.saveBtn.addEventListener('click', saveResults);
+        elements.helpBtn.addEventListener('click', showHelp);
+        elements.clearBtn.addEventListener('click', clearAll);
+
+        // בדיקת זמינות קלט
+        elements.codeInput.addEventListener('input', () => {
+            const hasCode = elements.codeInput.value.trim() !== '';
+            elements.analyzeBtn.disabled = !hasCode;
+        });
+
+        // הפעלה ראשונית
+        elements.analyzeBtn.disabled = true;
+    </script>
+</body>
+</html>
+
+                    
