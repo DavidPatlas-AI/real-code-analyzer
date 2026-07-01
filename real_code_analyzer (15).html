@@ -1,0 +1,1469 @@
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #dee2e6;
+            align-items: end;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .control-label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        select {
+            padding: 10px;
+            border: 2px solid #ff6b9d;
+            border-radius: 8px;
+            font-size: 1rem;
+            min-width: 150px;
+            background: white;
+        }            // סטטיסטיקות כלליות
+            output += `<div class="analysis-section">
+                <div class="section-title">
+                    <div class="section-icon">📊</div>
+                    סטטיסטיקות הקוד
+                </div>
+                <div class="stat-item">
+                    <span>סך הכל שורות:</span>
+                    <span class="stat-value">${analysis.stats.totalLines}</span>
+                </div>
+                <div class="stat-item">
+                    <span>שורות קוד:</span>
+                    <span class="stat-value">${analysis.stats.codeLines}</span>
+                </div>
+                <div class="stat-item">
+                    <span>שורות הערות:</span>
+                    <span class="stat-value">${analysis.stats.commentLines}</span>
+                </div>
+                <div class="stat-item">
+                    <span>שורות ריקות:</span>
+                    <span class="stat-value">${analysis.stats.emptyLines}</span>
+                </div>
+            </div>`;
+
+            // משתנים
+            if (analysis.variables.size > 0) {
+                output += `<div class="analysis-section">
+                    <div class="section-title">
+                        <div class="section-icon">📦</div>
+                        משתנים שנמצאו בקוד
+                    </div>`;
+                
+                analysis.variables.forEach((variable, name) => {
+                    output += `
+                        <div class="explanation">
+                            <div class="code-element">${variable.type} ${name}</div>
+                            <div class="phonetic">${variable.phoneticType}</div>
+                            <strong>שֵׁם הַמִּשְׁתַּנֶּה:</strong> ${name}<br>
+                            <strong>סוּג הַנְּתוּנִים:</strong> ${variable.dataType}<br>
+                            <strong>עֵרֶךְ:</strong> ${variable.value || 'לֹא מוּגְדָּר'}<br>
+                            <strong>בַּשּׁוּרָה:</strong> ${variable.line}<br><br>
+                            <em>הֶסְבֵּר לַיְלָדִים:</em> הַמִּשְׁתַּנֶּה "${name}" זֶה כְּמוֹ קֻפְסָה שֶׁמַּחְזִיקָה מֵידָע. 
+                            ${variable.type === 'let' ? 'אֶפְשָׁר לְשַׁנּוֹת אֶת הַתּוֹכֶן שֶׁלָּהּ.' : 
+                              variable.type === 'const' ? 'הַתּוֹכֶן שֶׁלָּהּ לֹא יָכוֹל לְהִשְׁתַּנּוֹת.' :
+                              'זֶה אוֹפֶן יָשָׁן לִכְתֹּב מִשְׁתַּנִּים.'}
+                        </div>
+                    `;
+                });
+                output += `</div>`;
+            }
+
+            // פונקציות
+            if (analysis.functions.size > 0) {
+                output += `<div class="analysis-section">
+                    <div class="section-title">
+                        <div class="section-icon">🔧</div>
+                        פונקציות שנמצאו בקוד
+                    </div>`;
+                
+                analysis.functions.forEach((func, name) => {
+                    output += `
+                        <div class="explanation">
+                            <div class="code-element">function ${name}</div>
+                            <div class="phonetic">function = פַנְקְצִיָה (מַתְכּוֹן לְפְעֻלּוֹת)</div>
+                            <strong>שֵׁם הַפּוּנְקְצִיָּה:</strong> ${name}<br>
+                            <strong>פָּרָמֶטְרִים:</strong> ${func.parameters.length > 0 ? func.parameters.join(', ') : 'אֵין'}<br>
+                            <strong>מַחְזִירָה עֵרֶךְ:</strong> ${func.hasReturn ? 'כֵּן' : 'לֹא'}<br>
+                            <strong>בַּשּׁוּרָה:</strong> ${func.line}<br><br>
+                            <em>הֶסְבֵּר לַיְלָדִים:</em> פוּנְקְצִיָה זֶה כְּמוֹ מַתְכּוֹן לְעוֹגָה! 
+                            הַפּוּנְקְצִיָּה "${name}" הִיא רְשִׁימָה שֶׁל הוֹרָאוֹת שֶׁהַמַּחְשֵׁב יָכוֹל לְבַצֵּעַ שׁוּב וְשׁוּב.
+                            ${func.parameters.length > 0 ? ` הִיא מְקַבֶּלֶת ${func.parameters.length} דְּבָרִים כְּקֶלֶט.` : ''}
+                        </div>
+                    `;
+                });
+                output += `</div>`;
+            }
+
+            // שגיאות
+            if (analysis.errors.length > 0) {
+                output += `<div class="analysis-section">
+                    <div class="section-title">
+                        <div class="section-icon">❌</div>
+                        שגיאות שנמצאו
+                    </div>`;
+                
+                analysis.errors.forEach(error => {
+                    output += `<div class="error-item">🚨 ${error}</div>`;
+                });
+                output += `</div>`;
+            }
+
+            // הצעות לשיפור
+            if (analysis.suggestions.length > 0) {
+                output += `<div class="analysis-section">
+                    <div class="section-title">
+                        <div class="section-icon">💡</div>
+                        הצעות לשיפור
+                    </div>`;
+                
+                analysis.suggestions.forEach(suggestion => {
+                    output += `<div class="suggestion-item">✨ ${suggestion}</div>`;
+                });
+                output += `</div>`;
+            }
+
+            // סיכום
+            output += `<div class="analysis-section">
+                <div class="section-title">
+                    <div class="section-icon">🎯</div>
+                    סיכום הניתוח
+                </div>
+                <div class="explanation">
+                    <strong>מה הקוד עושה:</strong><br>
+                    ${getCodePurpose(code)}<br><br>
+                    <strong>רמת הקושי:</strong> ${analysis.stats.codeLines > 20 ? 'מתקדם 🎓' : analysis.stats.codeLines > 10 ? 'בינוני 📚' : 'מתחילים 🌟'}<br><br>
+                    <strong>הערכה כללית:</strong> ${analysis.errors.length === 0 ? 'הקוד נראה טוב! 👍' : 'יש כמה דברים לתקן 🔧'}<br><br>
+                    <strong>מספר משתנים:</strong> ${analysis.variables.size}<br>
+                    <strong>מספר פונקציות:</strong> ${analysis.functions.size}<br>
+                    <strong>איכות הקוד:</strong> ${analysis.errors.length === 0 && analysis.suggestions.length <= 2 ? 'מעולה! 🌟' : 'טוב, עם מקום לשיפור 📈'}
+                </div>
+            </div>`;
+
+            document.getElementById('output').innerHTML = output;
+            currentAnalysis = output;<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מנתח קוד אמיתי לילדים</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #ff6b9d 50%, #fecfef 75%, #fad0c4 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            direction: rtl;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border: 5px solid rgba(255, 107, 157, 0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nikud-toggle {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .nikud-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .no-nikud .hebrew-text,
+        .no-nikud .phonetic,
+        .no-nikud .explanation,
+        .no-nikud .welcome-message {
+            font-feature-settings: "kern" 1, "liga" 0, "clig" 0, "calt" 0;
+        }
+
+        .header::before {
+            content: '🔍✨💻🎯🚀⚡';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            font-size: 2rem;
+            opacity: 0.3;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-10px) rotate(2deg); }
+            66% { transform: translateY(5px) rotate(-1deg); }
+        }
+
+        .header h1 { 
+            font-size: 3rem; 
+            margin-bottom: 15px; 
+            text-shadow: 0 3px 15px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.4rem;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 700px;
+        }
+
+        .input-side {
+            padding: 40px;
+            background: linear-gradient(135deg, #e8f5e8 0%, #f0f8ff 100%);
+            border-left: 8px solid #4facfe;
+            position: relative;
+        }
+
+        .input-side::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+        }
+
+        .output-side {
+            padding: 40px;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe6f0 100%);
+            overflow-y: auto;
+            max-height: 700px;
+            border-right: 8px solid #ff6b9d;
+            position: relative;
+        }
+
+        .output-side::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b9d, #ff8fab);
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #333;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #ff6b9d 0%, #4facfe 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .code-input {
+            width: 100%;
+            height: 350px;
+            padding: 25px;
+            border: 3px solid #4facfe;
+            border-radius: 20px;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 15px;
+            direction: ltr;
+            text-align: left;
+            background: white;
+            box-shadow: inset 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            line-height: 1.6;
+            resize: vertical;
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: #ff6b9d;
+            box-shadow: 0 0 25px rgba(255, 107, 157, 0.3);
+            transform: scale(1.01);
+        }
+
+        .file-upload {
+            margin-bottom: 20px;
+            padding: 20px;
+            border: 3px dashed #4facfe;
+            border-radius: 15px;
+            text-align: center;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload:hover { 
+            border-color: #ff6b9d; 
+            background: #fff8f8; 
+        }
+
+        .file-input { display: none; }
+
+        .file-label {
+            display: inline-block;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .auto-btn { 
+            background: linear-gradient(135deg, #6f42c1 0%, #e83e8c 100%); 
+            color: white; 
+        }
+
+        .save-btn { 
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%); 
+            color: white; 
+        }
+
+        .help-btn { 
+            background: linear-gradient(135deg, #17a2b8 0%, #6610f2 100%); 
+            color: white; 
+        }
+
+        @media (max-width: 768px) {
+            .buttons { grid-template-columns: 1fr; }
+            .controls { flex-direction: column; align-items: stretch; }
+        }
+
+        .btn {
+            padding: 18px 25px;
+            border: none;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover { 
+            transform: translateY(-5px) scale(1.05); 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .analyze-btn { 
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); 
+            color: white; 
+        }
+
+        .voice-btn { 
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff8fab 100%); 
+            color: white; 
+        }
+
+        .clear-btn { 
+            background: linear-gradient(135deg, #ffa726 0%, #ffcc02 100%); 
+            color: white; 
+        }
+
+        .examples {
+            margin-top: 30px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 3px solid rgba(79, 172, 254, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .examples-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #333;
+        }
+
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .example-btn {
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .example-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .analysis-section {
+            margin-bottom: 30px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border-right: 6px solid #ff6b9d;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .analysis-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(180deg, #ff6b9d, #4facfe);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-icon {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #4facfe 0%, #ff6b9d 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .code-element {
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            color: #e2e8f0;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            margin: 8px 0;
+            direction: ltr;
+            text-align: left;
+            display: inline-block;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 2px solid #4facfe;
+        }
+
+        .explanation {
+            background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 15px 0;
+            color: #2c3e50;
+            line-height: 1.8;
+            border-right: 4px solid #4facfe;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .phonetic {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 2px solid #ff9800;
+            margin: 10px 0;
+            font-weight: bold;
+            color: #e65100;
+            text-align: center;
+            display: inline-block;
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.2);
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 12px 0;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            border-right: 4px solid #4facfe;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4facfe;
+        }
+
+        .error-item {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            border: 3px solid #f44336;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            color: #c62828;
+            font-weight: 500;
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.2);
+        }
+
+        .suggestion-item {
+            background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+            border: 3px solid #4caf50;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            color: #2e7d32;
+            font-weight: 500;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.2);
+        }
+
+        .welcome-message {
+            text-align: center; 
+            padding: 60px 40px; 
+            color: #666;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 20px;
+            border: 3px dashed #dee2e6;
+        }
+
+        .welcome-message h2 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            color: #4facfe;
+        }
+
+        .welcome-message p {
+            font-size: 1.2rem;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .feature-item {
+            background: rgba(79, 172, 254, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid rgba(79, 172, 254, 0.3);
+            text-align: center;
+        }
+
+        @media (max-width: 1024px) {
+            .main { 
+                grid-template-columns: 1fr; 
+            }
+            
+            .header h1 { 
+                font-size: 2.5rem; 
+            }
+            
+            .buttons { 
+                grid-template-columns: 1fr; 
+            }
+            
+            .examples-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .input-side, .output-side {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .examples-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .code-input {
+                height: 250px;
+            }
+            
+            .header {
+                padding: 25px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="nikud-toggle" onclick="toggleNikud()">🔤 ניקוד: פועל</button>
+            <h1>🔍 מְנַתֵּחַ קוֹד אֲמִתִּי לַיְלָדִים</h1>
+            <p>מְבִין קוֹד לְעֻמְקוֹ וּמַסְבִּיר בְּעִבְרִית פְּשׁוּטָה עִם נִקּוּד מָלֵא!</p>
+        </div>
+
+        <div class="main">
+            <div class="input-side">
+                <div class="section-title">
+                    <div class="icon">📝</div>
+                    <span class="hebrew-text">הַכְנִיסוּ קוֹד לְנִתּוּחַ מַעֲמִיק</span>
+                </div>
+                
+                <textarea id="codeInput" class="code-input" 
+                          placeholder="הדביקו כאן את הקוד שלכם לניתוח אמיתי..."></textarea>
+
+                <div class="buttons">
+                    <button onclick="analyzeCode()" class="btn analyze-btn">🔍 <span class="hebrew-text">נַתֵּחַ קוֹד</span></button>
+                    <button onclick="speakAnalysis()" class="btn voice-btn">🔊 <span class="hebrew-text">הַקְרֵא</span></button>
+                    <button onclick="clearAll()" class="btn clear-btn">🗑️ <span class="hebrew-text">נַקֵּה</span></button>
+                </div>
+
+                <div class="examples">
+                    <div class="examples-title"><span class="hebrew-text">🎯 דֻּגְמָאוֹת קוֹד לְנִתּוּחַ</span></div>
+                    <div class="examples-grid">
+                        <button class="example-btn" onclick="loadExample('variables')">📦 <span class="hebrew-text">מִשְׁתַּנִּים</span></button>
+                        <button class="example-btn" onclick="loadExample('function')">🔧 <span class="hebrew-text">פּוּנְקְצִיָה</span></button>
+                        <button class="example-btn" onclick="loadExample('loop')">🔄 <span class="hebrew-text">לוּלָאָה</span></button>
+                        <button class="example-btn" onclick="loadExample('condition')">🤔 <span class="hebrew-text">תְּנַאי</span></button>
+                        <button class="example-btn" onclick="loadExample('array')">📋 <span class="hebrew-text">מַעֲרָךְ</span></button>
+                        <button class="example-btn" onclick="loadExample('object')">🗂️ <span class="hebrew-text">אוֹבְיֶקְט</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="output-side">
+                <div class="section-title">
+                    <div class="icon">🎨</div>
+                    <span class="hebrew-text">נִתּוּחַ מַעֲמִיק וְחָכָם</span>
+                </div>
+                
+                <div id="output">
+                    <div class="welcome-message">
+                        <h2><span class="hebrew-text">🎯 מְנַתֵּחַ קוֹד חָכָם!</span></h2>
+                        <p><span class="hebrew-text">אֲנִי בֶּאֱמֶת מֵבִין אֶת הַקּוֹד שֶׁלָּכֶם וּמְנַתֵּחַ אוֹתוֹ לְעֹמֶק!</span></p>
+                        
+                        <div class="feature-list">
+                            <div class="feature-item">
+                                <strong><span class="hebrew-text">🔍 זִהּוּי מִשְׁתַּנִּים</span></strong><br>
+                                <span class="hebrew-text">שֵׁם, סוּג, עֵרֶךְ וּמִיקוּם</span>
+                            </div>
+                            <div class="feature-item">
+                                <strong><span class="hebrew-text">🔧 נִתּוּחַ פּוּנְקְצִיּוֹת</span></strong><br>
+                                <span class="hebrew-text">פָּרָמֶטְרִים וְהַחְזָרַת עֲרָכִים</span>
+                            </div>
+                            <div class="feature-item">
+                                <strong><span class="hebrew-text">❌ זִהּוּי שְׁגִיאוֹת</span></strong><br>
+                                <span class="hebrew-text">בְּעָיוֹת תַּחְבִּיר וְלוֹגִיקָה</span>
+                            </div>
+                            <div class="feature-item">
+                                <strong><span class="hebrew-text">💡 הַצָּעוֹת שִׁפּוּר</span></strong><br>
+                                <span class="hebrew-text">טִיפִּים מִקְצוֹעִיִּים</span>
+                            </div>
+                        </div>
+                        
+                        <p style="margin-top: 25px; font-size: 1.1rem;">
+                            <strong><span class="hebrew-text">בַּחֲרוּ דֻּגְמָה אוֹ הַכְנִיסוּ קוֹד מִשֶּׁלָּכֶם!</span></strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const examples = {
+            variables: `let name = "שרה";
+let age = 9;
+const school = "בית ספר השלום";
+var isStudent = true;
+
+console.log("שם: " + name);
+console.log("גיל: " + age);`,
+
+            function: `function calculateSum(a, b) {
+    let result = a + b;
+    return result;
+}
+
+function greetUser(userName) {
+    console.log("שלום " + userName + "!");
+}
+
+let total = calculateSum(5, 3);
+greetUser("דני");`,
+
+            loop: `for (let i = 1; i <= 5; i++) {
+    console.log("מספר: " + i);
+}
+
+let fruits = ["תפוח", "בננה", "תות"];
+for (let fruit of fruits) {
+    console.log("פרי: " + fruit);
+}`,
+
+            condition: `let score = 85;
+
+if (score >= 90) {
+    console.log("מצוין!");
+} else if (score >= 80) {
+    console.log("טוב מאוד!");
+} else if (score >= 70) {
+    console.log("טוב!");
+} else {
+    console.log("צריך להשתפר");
+}`,
+
+            array: `let numbers = [1, 2, 3, 4, 5];
+let colors = ["אדום", "כחול", "ירוק"];
+let mixed = [1, "שלום", true, 3.14];
+
+console.log("אורך המערך: " + numbers.length);
+console.log("איבר ראשון: " + colors[0]);
+numbers.push(6);`,
+
+            object: `let student = {
+    name: "מיכל",
+    age: 10,
+    grade: 4,
+    subjects: ["מתמטיקה", "עברית"],
+    isActive: true
+};
+
+console.log("שם התלמידה: " + student.name);
+console.log("כיתה: " + student.grade);`
+        };
+
+        let currentAnalysis = '';
+        let nikudEnabled = true;
+        let currentUtterance = null;
+
+        // אלמנטים
+        const elements = {
+            codeInput: document.getElementById('codeInput'),
+            fileInput: document.getElementById('fileInput'),
+            fileName: document.getElementById('fileName'),
+            languageSelect: document.getElementById('languageSelect'),
+            voiceSpeed: document.getElementById('voiceSpeed'),
+            detailLevel: document.getElementById('detailLevel'),
+            colorTheme: document.getElementById('colorTheme')
+        };
+
+        function toggleNikud() {
+            nikudEnabled = !nikudEnabled;
+            const button = document.querySelector('.nikud-toggle');
+            const body = document.body;
+            
+            if (nikudEnabled) {
+                body.classList.remove('no-nikud');
+                button.innerHTML = '🔤 <span class="hebrew-text">נִקּוּד: פּוֹעֵל</span>';
+            } else {
+                body.classList.add('no-nikud');
+                button.textContent = '🔤 ניקוד: כבוי';
+            }
+        }
+
+        // טיפול בקבצים
+        function handleFileUpload() {
+            elements.fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    elements.fileName.innerHTML = `<span class="hebrew-text">📁 ${file.name}</span>`;
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        elements.codeInput.value = e.target.result;
+                        showMessage('קוֹבֶץ נִטְעַן בְּהַצְלָחָה! 📁', 'success');
+                    };
+                    reader.readAsText(file);
+                }
+            });
+        }
+
+        // הצגת הודעות
+        function showMessage(text, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = type === 'success' ? 'suggestion-item' : 'error-item';
+            messageDiv.innerHTML = `<span class="hebrew-text">${text}</span>`;
+            const output = document.getElementById('output');
+            output.insertBefore(messageDiv, output.firstChild);
+            setTimeout(() => messageDiv.remove(), 3000);
+        }
+
+        // השלמה אוטומטית
+        function autoComplete() {
+            const code = elements.codeInput.value.trim();
+            if (!code) {
+                showMessage('הַכְנִיסוּ קוֹד קוֹדֶם', 'error');
+                return;
+            }
+
+            let suggestions = [];
+            
+            if (code.includes('let ') && !code.includes('console.log')) {
+                const varMatch = code.match(/let\s+(\w+)/);
+                if (varMatch) {
+                    suggestions.push(`\nconsole.log("הַעֵרֶךְ שֶׁל הַמִּשְׁתַּנֶּה: " + ${varMatch[1]});`);
+                }
+            }
+            
+            if (code.includes('function ') && !code.includes('return')) {
+                suggestions.push('\n  return "תּוֹצָאָה";');
+            }
+            
+            if (code.includes('if ') && !code.includes('else')) {
+                suggestions.push('\nelse {\n  console.log("בְּמִקְרֶה אַחֵר...");\n}');
+            }
+
+            if (code.includes('for ') && !code.includes('console.log')) {
+                suggestions.push('\n  console.log("צַעַד: " + i);');
+            }
+            
+            if (suggestions.length > 0) {
+                elements.codeInput.value += suggestions.join('');
+                showMessage('הַקּוֹד הוּשְׁלַם! ✨', 'success');
+            } else {
+                showMessage('הַקּוֹד נִרְאֶה שָׁלֵם כְּבָר! 👍', 'success');
+            }
+        }
+
+        // שמירת תוצאות
+        function saveResults() {
+            if (!currentAnalysis) {
+                showMessage('אֵין תּוֹצָאוֹת לִשְׁמִירָה', 'error');
+                return;
+            }
+
+            const fullHTML = `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>נִתּוּחַ קוֹד - מְנַתֵּחַ קוֹד לַיְלָדִים</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; direction: rtl; background: #f8f9fa; }
+        .analysis-section { margin: 20px 0; padding: 20px; border: 3px solid #ff6b9d; border-radius: 15px; background: white; }
+        .section-title { font-size: 1.3rem; font-weight: bold; margin-bottom: 15px; color: #333; }
+        .code-element { background: #2d3748; color: white; padding: 10px; margin: 10px 0; border-radius: 8px; font-family: monospace; }
+        .explanation { background: #f0f8ff; padding: 15px; margin: 10px 0; border-radius: 8px; line-height: 1.6; }
+        .phonetic { background: #fff3e0; padding: 10px; margin: 8px 0; text-align: center; font-weight: bold; border-radius: 8px; }
+        .stat-item { display: flex; justify-content: space-between; margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 8px; }
+        .error-item { background: #ffebee; border: 2px solid #f44336; border-radius: 10px; padding: 15px; margin: 10px 0; color: #c62828; }
+        .suggestion-item { background: #e8f5e8; border: 2px solid #4caf50; border-radius: 10px; padding: 15px; margin: 10px 0; color: #2e7d32; }
+    </style>
+</head>
+<body>
+    <h1>🔍 נִתּוּחַ קוֹד - מְנַתֵּחַ קוֹד לַיְלָדִים</h1>
+    <p><strong>תאריך:</strong> ${new Date().toLocaleDateString('he-IL')}</p>
+    <hr>
+    ${currentAnalysis}
+    <hr>
+    <p style="text-align: center; color: #666; margin-top: 30px;">
+        <em>נוּצַר בְּאֶמְצָעוּת מְנַתֵּחַ קוֹד לַיְלָדִים - כְּלִי לְלִמּוּד תּוֹכְנוּת בְּעִבְרִית</em>
+    </p>
+</body>
+</html>`;
+
+            const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ניתוח_קוד_${new Date().toISOString().split('T')[0]}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showMessage('הַקּוֹבֶץ נִשְׁמַר בְּהַצְלָחָה! 💾', 'success');
+        }
+
+        // עזרה
+        function showHelp() {
+            const helpText = `
+                <div class="analysis-section">
+                    <div class="section-title">
+                        <div class="section-icon">❓</div>
+                        <span class="hebrew-text">אֵיךְ לְהִשְׁתַּמֵּשׁ בַּמְנַתֵּחַ הַקּוֹד</span>
+                    </div>
+                    <div class="explanation">
+                        <strong><span class="hebrew-text">🎯 שְׁלָבִים:</span></strong><br>
+                        <span class="hebrew-text">1️⃣ בַּחֲרוּ שָׂפַת תּוֹכְנוּת אוֹ הַשְׁאִירוּ "זִהּוּי אוֹטוֹמָטִי"</span><br>
+                        <span class="hebrew-text">2️⃣ הַדְבִּיקוּ קוֹד אוֹ הַעֲלוּ קוֹבֶץ</span><br>
+                        <span class="hebrew-text">3️⃣ לַחֲצוּ "נַתֵּחַ" וְתִקְבְּלוּ הֶסְבֵּר מְפֹרָט</span><br>
+                        <span class="hebrew-text">4️⃣ לַחֲצוּ "הַקְרֵא" לִקְרִיאָה קוֹלִית</span><br>
+                        <span class="hebrew-text">5️⃣ לַחֲצוּ "שְׁמֹר" לִשְׁמִירַת הַתּוֹצָאוֹת</span><br><br>
+                        
+                        <strong><span class="hebrew-text">🔧 טִיפִּים:</span></strong><br>
+                        <span class="hebrew-text">• הַתְחִילוּ מִדֻּגְמָאוֹת פְּשׁוּטוֹת</span><br>
+                        <span class="hebrew-text">• שַׁנּוּ אֶת מְהִירוּת הַקְּרִיאָה לְפִי הַצֹּרֶךְ</span><br>
+                        <span class="hebrew-text">• הִשְׁתַּמְּשׁוּ בְּ"הַשְׁלֵם אוֹטוֹמָטִית" לְרַעְיוֹנוֹת</span><br>
+                        <span class="hebrew-text">• אַל תִּפְחֲדוּ לְהִתְנַסּוֹת!</span><br><br>
+                        
+                        <strong><span class="hebrew-text">📁 קְבָצִים נִתְמָכִים:</span></strong><br>
+                        <span class="hebrew-text">JavaScript (.js), Python (.py), Java (.java), HTML (.html), CSS (.css), וְעוֹד רַבִּים!</span><br><br>
+                        
+                        <strong><span class="hebrew-text">🌟 תְּכוּנוֹת מִתְקַדְּמוֹת:</span></strong><br>
+                        <span class="hebrew-text">• זִהּוּי אוֹטוֹמָטִי שֶׁל שְׂפוֹת תּוֹכְנוּת</span><br>
+                        <span class="hebrew-text">• תִּרְגּוּם פוֹנֶטִי לְמוּנָחֵי תּוֹכְנוּת</span><br>
+                        <span class="hebrew-text">• זִהּוּי שְׁגִיאוֹת וְהַצָּעוֹת לְשִׁפּוּר</span><br>
+                        <span class="hebrew-text">• קְרִיאָה קוֹלִית בְּעִבְרִית מְנֻקֶּדֶת</span>
+                    </div>
+                </div>
+            `;
+            document.getElementById('output').innerHTML = helpText;
+            currentAnalysis = helpText;
+        }
+
+        function loadExample(type) {
+            document.getElementById('codeInput').value = examples[type];
+        }
+
+        // מנתח קוד אמיתי
+        class CodeAnalyzer {
+            constructor(code) {
+                this.code = code;
+                this.lines = code.split('\n').filter(line => line.trim());
+                this.tokens = this.tokenize(code);
+                this.variables = new Map();
+                this.functions = new Map();
+                this.errors = [];
+                this.suggestions = [];
+            }
+
+            tokenize(code) {
+                // טוקניזציה פשוטה
+                const tokenRegex = /\b(let|const|var|function|if|else|for|while|return|console\.log|true|false|null|undefined)\b|[{}()\[\];,=+\-*/]|"[^"]*"|'[^']*'|\d+(\.\d+)?|\w+/g;
+                return code.match(tokenRegex) || [];
+            }
+
+            analyzeVariables() {
+                const varPattern = /(let|const|var)\s+(\w+)(\s*=\s*(.+?))?[;\n]/g;
+                let match;
+                
+                while ((match = varPattern.exec(this.code)) !== null) {
+                    const [, type, name, , value] = match;
+                    let valueType = this.getValueType(value);
+                    
+                    this.variables.set(name, {
+                        type: type,
+                        name: name,
+                        value: value?.trim(),
+                        dataType: valueType,
+                        line: this.getLineNumber(match.index),
+                        phoneticType: this.getPhoneticTranslation(type)
+                    });
+                }
+            }
+
+            getPhoneticTranslation(word) {
+                const translations = {
+                    'let': 'לֶט (יוֹצֵר מִשְׁתַּנֶּה)',
+                    'const': 'קוֹנְסְט (קְבוֹעַ)',
+                    'var': 'וָאר (מִשְׁתַּנֶּה יָשָׁן)',
+                    'function': 'פַנְקְצִיָה (מַתְכּוֹן לְפְעֻלּוֹת)',
+                    'console.log': 'קוֹנְסוֹל-לוֹג (הַדְפָּסָה לַמָּסָךְ)',
+                    'if': 'אִיף (תְּנַאי)',
+                    'else': 'אֶלְס (אַחֶרֶת)',
+                    'for': 'פוֹר (לוּלָאַת חֲזָרָה)',
+                    'while': 'וַיְל (כָּל עוֹד)',
+                    'return': 'רִיטוּרְן (הַחְזָרַת תּוֹצָאָה)',
+                    'true': 'טְרוּ (אֱמֶת)',
+                    'false': 'פוֹלְס (שֶׁקֶר)',
+                    'null': 'נַל (ריק)',
+                    'undefined': 'אַנְדִיפַיְינְד (לֹא מוּגְדָּר)',
+                    'class': 'קְלָאס (מַחְלָקָה)',
+                    'new': 'נְיוּ (חָדָשׁ)',
+                    'this': 'דִיס (זֶה)',
+                    'array': 'אֵירֵיי (מַעֲרָךְ)',
+                    'object': 'אוֹבְיֶקְט (פְּרִיט)',
+                    'string': 'סְטְרִינְג (מַחֲרוֹזֶת)',
+                    'number': 'נַמְבֵּר (מִסְפָּר)',
+                    'boolean': 'בּוּלְיָאן (נָכוֹן אוֹ לֹא נָכוֹן)'
+                };
+                return translations[word.toLowerCase()] || word;
+            }
+
+            analyzeFunctions() {
+                const funcPattern = /function\s+(\w+)\s*\(([^)]*)\)\s*{/g;
+                let match;
+                
+                while ((match = funcPattern.exec(this.code)) !== null) {
+                    const [, name, params] = match;
+                    const paramList = params ? params.split(',').map(p => p.trim()).filter(p => p) : [];
+                    
+                    this.functions.set(name, {
+                        name: name,
+                        parameters: paramList,
+                        line: this.getLineNumber(match.index),
+                        hasReturn: this.code.includes('return')
+                    });
+                }
+            }
+
+            getValueType(value) {
+                if (!value) return 'לא מוגדר';
+                value = value.trim();
+                
+                if (value.startsWith('"') || value.startsWith("'")) return 'מחרוזת (טקסט)';
+                if (/^\d+$/.test(value)) return 'מספר שלם';
+                if (/^\d+\.\d+$/.test(value)) return 'מספר עשרוני';
+                if (value === 'true' || value === 'false') return 'בוליאני (נכון/לא נכון)';
+                if (value.startsWith('[')) return 'מערך (רשימה)';
+                if (value.startsWith('{')) return 'אובייקט';
+                return 'משתנה אחר';
+            }
+
+            getLineNumber(index) {
+                return this.code.substring(0, index).split('\n').length;
+            }
+
+            findErrors() {
+                // בדיקת שגיאות פשוטות
+                if (this.code.includes('console.log') && (!this.code.includes('(') || !this.code.includes(')'))) {
+                    this.errors.push('חסרות סוגריים ב-console.log');
+                }
+
+                // בדיקת סוגריים לא מאוזנים
+                const openBraces = (this.code.match(/{/g) || []).length;
+                const closeBraces = (this.code.match(/}/g) || []).length;
+                if (openBraces !== closeBraces) {
+                    this.errors.push('מספר הסוגריים המסולסלים { } לא מאוזן');
+                }
+
+                const openParens = (this.code.match(/\(/g) || []).length;
+                const closeParens = (this.code.match(/\)/g) || []).length;
+                if (openParens !== closeParens) {
+                    this.errors.push('מספר הסוגריים הרגילים ( ) לא מאוזן');
+                }
+
+                // בדיקת נקודה-פסיק חסרה
+                const lines = this.code.split('\n');
+                lines.forEach((line, index) => {
+                    const trimmed = line.trim();
+                    if (trimmed && 
+                        !trimmed.endsWith(';') && 
+                        !trimmed.endsWith('{') && 
+                        !trimmed.endsWith('}') &&
+                        !trimmed.startsWith('//') &&
+                        !trimmed.startsWith('if') &&
+                        !trimmed.startsWith('else') &&
+                        !trimmed.startsWith('for') &&
+                        !trimmed.startsWith('while') &&
+                        !trimmed.startsWith('function') &&
+                        (trimmed.includes('let ') || trimmed.includes('const ') || trimmed.includes('console.log'))) {
+                        this.errors.push(`שורה ${index + 1}: חסרה נקודה-פסיק (;)`);
+                    }
+                });
+
+                // בדיקת משתנים לא מוגדרים
+                const usedVars = new Set();
+                const declaredVars = new Set();
+                
+                // איסוף משתנים מוגדרים
+                this.variables.forEach((variable, name) => {
+                    declaredVars.add(name);
+                });
+
+                // חיפוש משתנים בשימוש
+                const varUsagePattern = /\b([a-zA-Z_$][a-zA-Z0-9_$]*)\b/g;
+                let match;
+                while ((match = varUsagePattern.exec(this.code)) !== null) {
+                    const varName = match[1];
+                    if (!['let', 'const', 'var', 'function', 'if', 'else', 'for', 'while', 'return', 'console', 'log', 'true', 'false', 'null', 'undefined'].includes(varName)) {
+                        usedVars.add(varName);
+                    }
+                }
+
+                // בדיקת משתנים שלא הוגדרו
+                usedVars.forEach(varName => {
+                    if (!declaredVars.has(varName) && !this.functions.has(varName)) {
+                        this.errors.push(`המשתנה "${varName}" משמש בלי שהוגדר`);
+                    }
+                });
+            }
+
+            generateSuggestions() {
+                // הצעות לשיפור
+                const hasVar = Array.from(this.variables.values()).some(v => v.type === 'var');
+                if (hasVar) {
+                    this.suggestions.push('מומלץ להשתמש ב-let או const במקום var');
+                }
+
+                if (this.code.includes('console.log') && this.functions.size === 0 && this.variables.size > 3) {
+                    this.suggestions.push('נסו ליצור פונקציה כדי לארגן את הקוד טוב יותר');
+                }
+
+                if (this.variables.size > 7 && this.functions.size === 0) {
+                    this.suggestions.push('עם הרבה משתנים, כדאי לחלק את הקוד לפונקציות');
+                }
+
+                const longLines = this.lines.filter(line => line.length > 80);
+                if (longLines.length > 0) {
+                    this.suggestions.push('יש שורות ארוכות - כדאי לחלק אותן לשורות קצרות יותר');
+                }
+
+                // בדיקת שימוש בפונקציות
+                if (this.functions.size > 0) {
+                    this.functions.forEach((func, name) => {
+                        if (!this.code.includes(name + '(')) {
+                            this.suggestions.push(`הפונקציה "${name}" הוגדרה אבל לא נקראת`);
+                        }
+                    });
+                }
+
+                // בדיקת משתנים שלא בשימוש
+                if (this.variables.size > 0) {
+                    this.variables.forEach((variable, name) => {
+                        const regex = new RegExp(`\\b${name}\\b`, 'g');
+                        const matches = this.code.match(regex) || [];
+                        if (matches.length <= 1) { // רק ההגדרה
+                            this.suggestions.push(`המשתנה "${name}" הוגדר אבל לא משמש`);
+                        }
+                    });
+                }
+
+                // הצעות כלליות
+                if (this.lines.length > 1 && !this.code.includes('//')) {
+                    this.suggestions.push('כדאי להוסיף הערות (// טקסט) כדי להסביר את הקוד');
+                }
+
+                if (this.code.includes('console.log') && this.code.split('console.log').length > 4) {
+                    this.suggestions.push('יש הרבה הדפסות - אולי כדאי לחשוב על דרך אחרת להציג מידע');
+                }
+            }
+
+            analyze() {
+                this.analyzeVariables();
+                this.analyzeFunctions();
+                this.findErrors();
+                this.generateSuggestions();
+                
+                return {
+                    variables: this.variables,
+                    functions: this.functions,
+                    errors: this.errors,
+                    suggestions: this.suggestions,
+                    stats: {
+                        totalLines: this.lines.length,
+                        codeLines: this.lines.filter(line => line.trim() && !line.trim().startsWith('//')).length,
+                        commentLines: this.lines.filter(line => line.trim().startsWith('//')).length,
+                        emptyLines: this.code.split('\n').length - this.lines.length
+                    }
+                };
+            }
+        }
+
+        function analyzeCode() {
+            const code = document.getElementById('codeInput').value.trim();
+            if (!code) {
+                alert('אנא הכניסו קוד לניתוח');
+                return;
+            }
+
+            const analyzer = new CodeAnalyzer(code);
+            const analysis = analyzer.analyze();
+            
+            let output = '';
+
+            // סטטיסטיקות כלליות
+            output += `<div class="analysis-section">
+                <div class="section-title">📊 סטטיסטיקות הקוד</div>
+                <div class="stat-item">
+                    <span>סך הכל שורות:</span>
+                    <strong>${analysis.stats.totalLines}</strong>
+                </div>
+                <div class="stat-item">
+                    <span>שורות קוד:</span>
+                    <strong>${analysis.stats.codeLines}</strong>
+                </div>
+                <div class="stat-item">
+                    <span>שורות הערות:</span>
+                    <strong>${analysis.stats.commentLines}</strong>
+                </div>
+                <div class="stat-item">
+                    <span>שורות ריקות:</span>
+                    <strong>${analysis.stats.emptyLines}</strong>
+                </div>
+            </div>`;
+
+            // משתנים
+            if (analysis.variables.size > 0) {
+                output += `<div class="analysis-section">
+                    <div class="section-title">📦 משתנים שנמצאו בקוד</div>`;
+                
+                analysis.variables.forEach((variable, name) => {
+                    output += `
+                        <div class="explanation">
+                            <div class="code-element">${variable.type} ${name}</div>
+                            <div class="phonetic">${variable.type} = ${variable.type === 'let' ? 'לֶט' : variable.type === 'const' ? 'קוֹנְסְט' : 'וָאר'}</div>
+                            <strong>שם המשתנה:</strong> ${name}<br>
+                            <strong>סוג הנתונים:</strong> ${variable.dataType}<br>
+                            <strong>ערך:</strong> ${variable.value || 'לא מוגדר'}<br>
+                            <strong>בשורה:</strong> ${variable.line}
+                        </div>
+                    `;
+                });
+                output += `</div>`;
+            }
+
+            // פונקציות
+            if (analysis.functions.size > 0) {
+                output += `<div class="analysis-section">
+                    <div class="section-title">🔧 פונקציות שנמצאו בקוד</div>`;
+                
+                analysis.functions.forEach((func, name) => {
+                    output += `
+                        <div class="explanation">
+                            <div class="code-element">function ${name}</div>
+                            <div class="phonetic">function = פַנְקְצִיָה</div>
+                            <strong>שם הפונקציה:</strong> ${name}<br>
+                            <strong>פרמטרים:</strong> ${func.parameters.length > 0 ? func.parameters.join(', ') : 'אין'}<br>
+                            <strong>מחזירה ערך:</strong> ${func.hasReturn ? 'כן' : 'לא'}<br>
+                            <strong>בשורה:</strong> ${func.line}
+                        </div>
+                    `;
+                });
+                output += `</div>`;
+            }
+
+            // שגיאות
+            if (analysis.errors.length > 0) {
+                output += `<div class="analysis-section">
+                    <div class="section-title">❌ שגיאות שנמצאו</div>`;
+                
+                analysis.errors.forEach(error => {
+                    output += `<div class="error-item">🚨 ${error}</div>`;
+                });
+                output += `</div>`;
+            }
+
+            // הצעות לשיפור
+            if (analysis.suggestions.length > 0) {
+                output += `<div class="analysis-section">
+                    <div class="section-title">💡 הצעות לשיפור</div>`;
+                
+                analysis.suggestions.forEach(suggestion => {
+                    output += `<div class="suggestion-item">✨ ${suggestion}</div>`;
+                });
+                output += `</div>`;
+            }
+
+            // סיכום
+            output += `<div class="analysis-section">
+                <div class="section-title">🎯 סיכום הניתוח</div>
+                <div class="explanation">
+                    <strong>מה הקוד עושה:</strong><br>
+                    ${getCodePurpose(code)}<br><br>
+                    <strong>רמת הקושי:</strong> ${analysis.stats.codeLines > 20 ? 'מתקדם 🎓' : analysis.stats.codeLines > 10 ? 'בינוני 📚' : 'מתחילים 🌟'}<br><br>
+                    <strong>הערכה כללית:</strong> ${analysis.errors.length === 0 ? 'הקוד נראה טוב! 👍' : 'יש כמה דברים לתקן 🔧'}
+                </div>
+            </div>`;
+
+            document.getElementById('output').innerHTML = output;
+            currentAnalysis = output;
+        }
+
+        function getCodePurpose(code) {
+            if (code.includes('console.log') && (code.includes('שלום') || code.includes('hello'))) {
+                return 'תוכנית ברכה - מציגה הודעת שלום';
+            } else if (code.includes('function')) {
+                return 'תוכנית עם פונקציות - קוד מאורגן ובנוי';
+            } else if (code.includes('for ') || code.includes('while')) {
+                return 'תוכנית עם לולאות - חוזרת על פעולות';
+            } else if (code.includes('if ')) {
+                return 'תוכנית עם תנאים - מקבלת החלטות';
+            } else if (code.includes('[') && code.includes(']')) {
+                return 'תוכנית עם מערכים - עובדת עם רשימות';
+            } else if (code.includes('{') && code.includes('}') && code.includes(':')) {
+                return 'תוכנית עם אובייקטים - מנהלת מידע מורכב';
+            } else {
+                return 'תוכנית בסיסית - מבצעת פעולות פשוטות';
+            }
+        }
+
+        function speakAnalysis() {
+            if (!currentAnalysis) {
+                alert('קֹדֶם נַתְּחוּ קוֹד');
+                return;
+            }
+
+            if ('speechSynthesis' in window) {
+                speechSynthesis.cancel();
+                
+                // ניקוי הטקסט לקריאה קולית
+                let text = currentAnalysis
+                    .replace(/<[^>]*>/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .replace(/📊|📦|🔧|❌|💡|🎯|🚨|✨|👍|🔧|🎓|📚|🌟|🔍|⚡|🎨|💻/g, '')
+                    .replace(/function/g, 'פַנְקְצִיָה')
+                    .replace(/let/g, 'לֶט')
+                    .replace(/const/g, 'קוֹנְסְט')
+                    .replace(/console\.log/g, 'קוֹנְסוֹל לוֹג')
+                    .trim();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                
+                // הגדרות קריאה מתקדמות
+                utterance.lang = 'he-IL';
+                utterance.rate = 0.7; // קצב איטי למילים מנוקדות
+                utterance.pitch = 1.2; // טון גבוה יותר לילדים
+                utterance.volume = 1;
+                
+                // אירועי קריאה
+                utterance.onstart = () => {
+                    console.log('מַתְחִיל לִקְרֹא...');
+                };
+                
+                utterance.onend = () => {
+                    console.log('סִיֵּם לִקְרֹא');
+                };
+                
+                utterance.onerror = (event) => {
+                    console.log('שְׁגִיאָה בַּקְּרִיאָה:', event.error);
+                    alert('שְׁגִיאָה בַּקְּרִיאָה הַקּוֹלִית');
+                };
+                
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('הַדַּפְדַּפָן לֹא תּוֹמֵךְ בִּקְרִיאָה קוֹלִית');
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('codeInput').value = '';
+            document.getElementById('output').innerHTML = `
+                <div class="welcome-message">
+                    <h2>🎯 מנתח קוד חכם!</h2>
+                    <p>אני באמת מבין את הקוד שלכם ומנתח אותו לעומק!</p>
+                    
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <strong>🔍 זיהוי משתנים</strong><br>
+                            שם, סוג, ערך ומיקום
+                        </div>
+                        <div class="feature-item">
+                            <strong>🔧 ניתוח פונקציות</strong><br>
+                            פרמטרים והחזרת ערכים
+                        </div>
+                        <div class="feature-item">
+                            <strong>❌ זיהוי שגיאות</strong><br>
+                            בעיות תחביר ולוגיקה
+                        </div>
+                        <div class="feature-item">
+                            <strong>💡 הצעות שיפור</strong><br>
+                            טיפים מקצועיים
+                        </div>
+                    </div>
+                    
+                    <p style="margin-top: 25px; font-size: 1.1rem;">
+                        <strong>בחרו דוגמה או הכניסו קוד משלכם!</strong>
+                    </p>
+                </div>
+            `;
+            currentAnalysis = '';
+            speechSynthesis.cancel();
+        }
+    </script>
+</body>
+</html>
