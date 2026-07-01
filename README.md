@@ -1,3 +1,3 @@
-# Deep code analysis tool for any language | מנתח קוד אמיתי
-
-MIT © 2026 [David Patlas](https://github.com/DavidPatlas-AI)
+# מנתח קוד אמיתי — Real Code Analyzer
+כלי לפענוח/ניתוח קוד, כולל גרסת ילדים ידידותית (`kids_code_decoder`).
+**הרצה:** פתח `real_code_analyzer.html`.
